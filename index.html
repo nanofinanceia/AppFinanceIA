@@ -1,5 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0f172a">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -4466,6 +4468,37 @@
     }
   })();
   </script>
+
+<script>
+  let eventoInstalacao = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    eventoInstalacao = e;
+    const btnInstalar = document.getElementById('btn-instalar-app');
+    if (btnInstalar) {
+      btnInstalar.style.display = 'inline-flex';
+    }
+  });
+
+  async function instalarAppWeb() {
+    if (!eventoInstalacao) return;
+    eventoInstalacao.prompt();
+    const { outcome } = await eventoInstalacao.userChoice;
+    if (outcome === 'accepted') {
+      const btnInstalar = document.getElementById('btn-instalar-app');
+      if (btnInstalar) btnInstalar.style.display = 'none';
+    }
+    eventoInstalacao = null;
+  }
+
+  window.addEventListener('appinstalled', () => {
+    const btnInstalar = document.getElementById('btn-instalar-app');
+    if (btnInstalar) btnInstalar.style.display = 'none';
+    eventoInstalacao = null;
+  });
+</script>
+
 <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
@@ -4474,6 +4507,8 @@
       });
     });
   }
+
+
 </script>
 </body>
 </html>
