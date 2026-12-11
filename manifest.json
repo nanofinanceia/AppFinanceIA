@@ -1,8 +1,8 @@
 {
   "name": "FinanceIA",
   "short_name": "FinanceIA",
-  "/AppFinanceIA/": "/",
-  "scope": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0b1120",
   "theme_color": "#0f172a",
