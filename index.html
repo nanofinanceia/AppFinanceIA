@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#0f172a">
-  <link rel="manifest" href="./manifest.json">
   <meta http-equiv="X-Content-Type-Options" content="nosniff">
   <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="manifest" href="manifest.json">
   <title>FinanceIA - Sistema Profissional Contábil</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -667,7 +667,7 @@
       outline: none;
     }
 
-    .fi-input-sm:focus,
+   .fi-input-sm:focus,
     .fi-select-sm:focus {
       border-color: var(--accent-cyan);
     }
@@ -1085,7 +1085,6 @@
       margin: 0 0 6px;
       font-size: 1.35rem;
     }
-
     .precif-header p {
       margin: 0 0 16px;
       color: #94a3b8;
@@ -1224,24 +1223,164 @@
     #screen-precificacao.screen.active {
       display: block !important;
     }
+
+    .avatar-container {
+      position: relative;
+    }
+
+    .nf-perfil-dropdown {
+      position: absolute;
+      top: calc(100% + 10px);
+      right: 0;
+      width: 230px;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 16px 32px -10px rgba(0, 0, 0, 0.7);
+      z-index: 9999;
+      display: none;
+    }
+
+    .nf-perfil-dropdown.aberto {
+      display: block;
+    }
+
+    .nf-dropdown-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .nf-dropdown-btn:hover {
+      background: #1e293b;
+      color: #38bdf8;
+    }
+
+.nf-dropdown-sair {
+      color: #f87171;
+    }
+
+    .nf-dropdown-sair:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+    }
   </style>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function initMenuPerfil() {
+      var avatarDisplay = document.getElementById('avatar-display');
+      var dropdown = document.getElementById('nfPerfilDropdown');
+      var inputFoto = document.getElementById('avatar-input');
+      var opcaoFoto = document.getElementById('nfOpcaoFoto');
+      var opcaoInfo = document.getElementById('nfOpcaoInfo');
+      var opcaoTrocar = document.getElementById('nfOpcaoTrocarConta');
+
+      if (!avatarDisplay || !dropdown) return;
+
+      avatarDisplay.addEventListener('click', function(e) {
+        e.stopPropagation();
+        dropdown.classList.toggle('aberto');
+      });
+
+      dropdown.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+
+      document.addEventListener('click', function() {
+        dropdown.classList.remove('aberto');
+      });
+
+      if (opcaoFoto) {
+        opcaoFoto.addEventListener('click', function() {
+          dropdown.classList.remove('aberto');
+          if (inputFoto) inputFoto.click();
+        });
+      }
+
+      if (opcaoInfo) {
+        opcaoInfo.addEventListener('click', function() {
+          dropdown.classList.remove('aberto');
+          var nome = (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.nome) ? usuarioLogado.nome : 'Usuário';
+          var email = (typeof usuarioLogado !== 'undefined' && usuarioLogado && usuarioLogado.email) ? usuarioLogado.email : 'Não informado';
+          if (typeof mostrarAvisoAzul === 'function') {
+            mostrarAvisoAzul('Nome: ' + nome + '\nE-mail/Conta: ' + email, 'Informações Pessoais');
+          }
+        });
+      }
+
+      if (opcaoTrocar) {
+        opcaoTrocar.addEventListener('click', function() {
+          dropdown.classList.remove('aberto');
+          if (typeof fazerLogout === 'function') {
+            fazerLogout();
+          }
+        });
+      }
+    });
+  </script>
 </head>
 <body>
   <div class="phone-container">
 
-    <!-- BARRA SUPERIOR COM BOTÃO DE BACKUP -->
+    <!-- BARRA SUPERIOR COM BOTÃO DE BACKUP E MENU DO PERFIL -->
     <div class="app-header" id="app-header" style="display: none;">
       <h2 id="header-title">Início</h2>
       <div class="header-actions">
         <button type="button" class="btn-backup" onclick="exportarBackupJSON()" title="Salvar Backup das Contas">💾 Backup</button>
-        <button type="button" class="btn-logout" onclick="fazerLogout()" title="Sair da Conta">🚪 Sair</button>
-        <div class="avatar-container" onclick="document.getElementById('avatar-input').click()" title="Alterar foto">
-          <div class="avatar" id="avatar-display">U</div>
-          <input type="file" id="avatar-input" class="avatar-input" accept="image/png,image/jpeg,image/webp,image/gif" onchange="uploadFotoPerfil(event)">
+
+        <div class="nf-perfil-wrap" id="nfPerfilWrap">
+          <button type="button" class="nf-avatar-trigger" id="nfAvatarTrigger" aria-expanded="false" title="Opções da conta">
+            <div class="avatar" id="avatar-display">U</div>
+          </button>
+
+          <input
+            type="file"
+            id="avatar-input"
+            class="avatar-input"
+            accept="image/png,image/jpeg,image/webp,image/gif"
+            onchange="uploadFotoPerfil(event)"
+            style="display: none;"
+          />
+
+          <div class="nf-perfil-dropdown" id="nfPerfilDropdown" role="menu">
+            <div class="nf-dropdown-topo">
+              <strong id="nfNomeUsuario">Minha Conta</strong>
+              <span id="nfSubtituloUsuario">Simulador NanoFinanceIA</span>
+            </div>
+
+            <div class="nf-dropdown-sep"></div>
+
+            <button type="button" class="nf-dropdown-btn" id="nfOpcaoFoto" role="menuitem">
+              <span>📷</span> Alterar foto de perfil
+            </button>
+
+            <button type="button" class="nf-dropdown-btn" id="nfOpcaoInfo" role="menuitem">
+              <span>👤</span> Informações pessoais
+            </button>
+
+            <button type="button" class="nf-dropdown-btn" id="nfOpcaoTrocarConta" role="menuitem">
+              <span>🔄</span> Trocar de conta
+            </button>
+
+            <div class="nf-dropdown-sep"></div>
+
+            <button type="button" class="nf-dropdown-btn nf-dropdown-sair" onclick="fazerLogout()" role="menuitem">
+              <span>🚪</span> Sair
+            </button>
+          </div>
         </div>
       </div>
     </div>
-
     <!-- CONTEÚDO -->
     <div class="app-content">
 
@@ -1249,7 +1388,7 @@
       <div id="screen-login" class="screen" style="padding-top: 20px; max-width: 450px; margin: 0 auto;">
         <div style="text-align: center; margin-bottom: 20px;">
           <h1 style="font-size: 1.8rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 6px;">FinanceIA</h1>
-          <p style="font-size: 0.85rem; color: var(--text-muted);">Gestão profissional para nanoempreendedores e MEIs</p>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Simulador financeiro e controle de caixa para autônomos, pequenos negócios e finanças pessoais</p>
         </div>
 
         <div class="card" style="padding: 20px;">
@@ -1392,12 +1531,12 @@
         <div class="carousel">
           <a href="https://nanofinanceia.github.io/FinanceIA/" target="_blank" rel="noopener noreferrer" class="carousel-item">
             <strong>🌐 Veja nosso site:</strong>
-            <small>Acompanhe novidades e atualizações para nanoempreendedores.</small>
+            <small>Acompanhe novidades, dicas e atualizações do NanoFinanceIA..</small>
           </a>
 
           <a href="https://wa.me/5513991434219" target="_blank" rel="noopener noreferrer" class="carousel-item">
             <strong>💬 Converse diretamente com a nossa equipe</strong>
-            <small>Fale com o Nano no WhatsApp e tire dúvidas sobre o app e custos.</small>
+            <small>Fale com o Nano no WhatsApp e tire dúvidas.</small>
           </a>
         </div>
 
@@ -1430,8 +1569,8 @@
         </div>
 
         <div class="card" style="font-size: 0.78rem; line-height: 1.5; color: var(--text-muted);">
-          <strong style="color: var(--text-main); display: block; margin-bottom: 4px;"> O que é um Nanoempreendedor?</strong>
-          Trabalhadores autônomos ou microgeradores de renda com faturamento anual de até R$ 40.500 (média de R$ 3.375/mês). O acompanhamento mensal evita desenquadramentos e excesso de gastos.
+          <strong style="color: var(--text-main); display: block; margin-bottom: 4px;"> Dica de Organização:</strong>
+          Defina sua meta mensal no topo e registre cada receita ou gasto do dia a dia. Simular cenários antes de gastar ajuda a manter o caixa equilibrado e evitar surpresas no fim do mês.
         </div>
       </div>
 
@@ -1638,7 +1777,6 @@
             <span id="fluxo-total-filtrado" style="color: var(--accent-cyan); font-weight: 700;">Total filtrado: R$ 0.00</span>
           </div>
         </div>
-
         <div class="card" style="padding: 14px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center;">
           <span style="font-size: 0.85rem; color: var(--text-muted);">Saldo Efetivado (Filtro):</span>
           <strong id="fluxo-saldo" style="font-size: 1.05rem; color: var(--accent-cyan);">R$ 0.00</strong>
@@ -1925,13 +2063,13 @@
       <div class="fia-termos-topo">
         <span class="fia-pill-versao">Versão 1.0 • 2026</span>
         <h2 class="fia-termos-h2">Termos de Uso e Política de Privacidade</h2>
-        <p class="fia-termos-sub">FinanceIA — Organização financeira para nanoempreendedores e MEIs</p>
+        <p class="fia-termos-sub">FinanceIA — Simulação e controle financeiro para autônomos, pequenos negócios e finanças pessoais</p>
       </div>
 
       <div class="fia-resumo-box">
         <div class="fia-resumo-titulo">Em resumo</div>
         <ul class="fia-resumo-lista">
-          <li><strong>Uso gerencial:</strong> o app organiza lançamentos, fluxo de caixa e simulações de DRE; não substitui contador nem presta consultoria fiscal ou de investimentos.</li>
+          <li><strong>Simulação e organização:</strong> o app organiza lançamentos, fluxo de caixa, metas e simulações de DRE; não substitui aconselhamento profissional, contábil, fiscal ou de investimentos.</li>
           <li><strong>Armazenamento local:</strong> seus dados ficam salvos no aparelho/navegador do usuário e só saem quando você exporta backup em <code>.json</code>, planilhas <code>.csv</code> ou relatórios em <code>.pdf</code>.</li>
           <li><strong>Controle e exclusão:</strong> você pode exportar backups, trocar de conta ou apagar seus dados locais a qualquer momento.</li>
         </ul>
@@ -1939,13 +2077,13 @@
 
       <div class="fia-scroll-legal" id="caixa-texto-legal">
         <h3>Parte I — Termos de Uso</h3>
-        <p><strong>1. Objeto:</strong> O <strong>FinanceIA</strong> é uma aplicação de organização financeira gerencial para nanoempreendedores, autônomos e MEIs, permitindo registrar receitas, despesas, custos, tributos, investimentos, lançamentos à vista ou a prazo (com regimes de caixa e competência), visualizar demonstrativos (DRE) e gerar extratos, PDFs e backups em JSON/CSV.</p>
-        <p><strong>2. Caráter gerencial e isenção:</strong> Os cálculos, alertas (como o aviso de gastos pessoais ou referência de faturamento) e relatórios exibidos têm finalidade organizacional e gerencial. Eles não substituem a orientação de contador habilitado, apuração fiscal oficial ou recomendação de investimentos.</p>
+        <p><strong>1. Objeto:</strong> O <strong>FinanceIA</strong> é uma aplicação de simulação e organização financeira gerencial para autônomos, pequenos negócios e finanças pessoais, permitindo registrar receitas, despesas, custos, tributos, investimentos, lançamentos à vista ou a prazo (com regimes de caixa e competência), visualizar demonstrativos (DRE) e gerar extratos, PDFs e backups em JSON/CSV.</p>
+        <p><strong>2. Caráter gerencial e isenção:</strong> Os cálculos, simulações, alertas (como o aviso de gastos pessoais ou meta mensal) e relatórios exibidos têm finalidade organizacional e gerencial. Eles não substituem orientação profissional especializada, apuração contábil ou recomendação de investimentos.</p>
         <p><strong>3. Conta e responsabilidade do usuário:</strong> Você é responsável pelas informações lançadas, pela segurança da sua senha e pelo cuidado com o dispositivo utilizado para acessar o sistema.</p>
         <p><strong>4. Uso permitido e propriedade intelectual:</strong> É vedado utilizar a plataforma para fins ilícitos, tentar comprometer seu funcionamento ou reproduzir/distribuir indevidamente seus códigos e elementos visuais sem autorização.</p>
 
         <h3>Parte II — Política de Privacidade e Armazenamento Local (LGPD)</h3>
-        <p><strong>5. O que fica no aparelho do usuário:</strong> Dados da conta local (nome ou empresa, e-mail, hash de senha configurada e foto de perfil, quando enviada), lançamentos financeiros e o registro de aceite destes termos ficam salvos <strong>localmente no aparelho/navegador do usuário</strong> (por meio do <code>localStorage</code> do dispositivo).</p>
+        <p><strong>5. O que fica no aparelho do usuário:</strong> Dados da conta local (nome, e-mail, hash de senha configurada e foto de perfil, quando enviada), lançamentos financeiros e o registro de aceite destes termos ficam salvos <strong>localmente no aparelho/navegador do usuário</strong> (por meio do <code>localStorage</code> do dispositivo).</p>
         <p><strong>6. O que vai para o backup:</strong> Ao usar a exportação de backup, o sistema gera um arquivo <code>.json</code> com os lançamentos da conta ativa para você armazenar onde desejar. Ao importar um arquivo <code>.json</code>, os dados válidos desse arquivo substituem os lançamentos atuais da conta selecionada no dispositivo.</p>
         <p><strong>7. Seus direitos e exclusão:</strong> Você pode atualizar dados da conta, exportar seus registros ou limpar o armazenamento local do navegador a qualquer momento.</p>
       </div>
@@ -2461,658 +2599,581 @@
         id: alvo.id,
         anterior: { ...alvo }
       };
-
       const hojeStr = dataHojeISO();
-      const hojeObj = new Date();
-      const novoMes = hojeObj.getMonth() + 1;
-      const novoDia = hojeObj.getDate();
+    const hojeObj = new Date();
+    const novoMes = hojeObj.getMonth() + 1;
+    const novoDia = hojeObj.getDate();
 
-      const ok = await atualizarLancamentoNuvem(alvo.id, {
-        status_prazo: 'Efetivado',
-        mes: novoMes,
-        dia: novoDia
+    const ok = await atualizarLancamentoNuvem(alvo.id, {
+      status_prazo: 'Efetivado',
+      mes: novoMes,
+      dia: novoDia
+    });
+    if (!ok) return;
+
+    lancamentos = lancamentos.map(item => {
+      if (String(item.id) === String(id)) {
+        return {
+          ...item,
+          statusPrazo: 'Efetivado',
+          dataEfetivacao: hojeStr,
+          mes: novoMes,
+          dia: novoDia
+        };
+      }
+      return item;
+    });
+
+    salvarNoStorage();
+    renderCalendar();
+    atualizarTelas();
+    mostrarAvisoAzul(
+      `"${alvo.marcador}" (R$ ${Number(alvo.valor).toFixed(2)}) confirmado e efetivado no caixa de hoje.\nSe foi por engano, clique em "Desfazer 1-clique" no card de vencimentos.`,
+      'Confirmação em 1 Clique'
+    );
+  }
+
+  async function desfazerUltimaConfirmacaoPrazo() {
+    if (!ultimoSnapshotPrazo) return;
+    const { id, anterior } = ultimoSnapshotPrazo;
+
+    const ok = await atualizarLancamentoNuvem(id, {
+      status_prazo: anterior.statusPrazo || 'Pendente',
+      mes: anterior.mes,
+      dia: anterior.dia
+    });
+    if (!ok) return;
+
+    lancamentos = lancamentos.map(item => (String(item.id) === String(id) ? { ...anterior } : item));
+    ultimoSnapshotPrazo = null;
+    atualizarStatusPrazos();
+    salvarNoStorage();
+    renderCalendar();
+    atualizarTelas();
+    mostrarAvisoAzul('A última confirmação de vencimento foi desfeita com sucesso.', 'Ação Desfeita');
+  }
+
+  window.onload = function() {
+    const header = document.getElementById('app-header');
+    const nav = document.getElementById('bottom-nav');
+    const modalTermos = document.getElementById('modal-termos-lgpd');
+    if (modalTermos) modalTermos.style.display = 'none';
+
+    const selFat = document.getElementById('filtro-mes-faturamento');
+    const selRegMes = document.getElementById('reg-mes');
+    const selRegDia = document.getElementById('reg-dia');
+    const selCalMes = document.getElementById('cal-seletor-mes');
+    const selFluxoMes = document.getElementById('fluxo-filtro-mes');
+    const selCompBase = document.getElementById('comp-mes-base');
+    const selCompAlvo = document.getElementById('comp-mes-alvo');
+
+    if (selFat) selFat.value = String(mesCalendarioAtual);
+    if (selRegMes) selRegMes.value = String(mesCalendarioAtual);
+    if (selRegDia) selRegDia.value = String(diaSelecionado);
+    if (selCalMes) selCalMes.value = String(mesCalendarioAtual);
+    if (selFluxoMes) selFluxoMes.value = String(mesCalendarioAtual);
+
+    if (selCompBase && selCompAlvo) {
+      const mesAnterior = mesCalendarioAtual === 1 ? 12 : mesCalendarioAtual - 1;
+      selCompBase.value = String(mesAnterior);
+      selCompAlvo.value = String(mesCalendarioAtual);
+    }
+
+    const inputVenc = document.getElementById('reg-data-vencimento');
+    if (inputVenc) {
+      inputVenc.value = dataHojeISO();
+      inputVenc.addEventListener('change', () => {
+        inputVenc.dataset.editadoManualmente = 'true';
       });
-      if (!ok) return;
-
-      lancamentos = lancamentos.map(item => {
-        if (String(item.id) === String(id)) {
-          return {
-            ...item,
-            statusPrazo: 'Efetivado',
-            dataEfetivacao: hojeStr,
-            mes: novoMes,
-            dia: novoDia
-          };
-        }
-        return item;
-      });
-
-      salvarNoStorage();
-      renderCalendar();
-      atualizarTelas();
-      mostrarAvisoAzul(
-        `"${alvo.marcador}" (R$ ${Number(alvo.valor).toFixed(2)}) confirmado e efetivado no caixa de hoje.\nSe foi por engano, clique em "Desfazer 1-clique" no card de vencimentos.`,
-        'Confirmação em 1 Clique'
-      );
     }
 
-    async function desfazerUltimaConfirmacaoPrazo() {
-      if (!ultimoSnapshotPrazo) return;
-      const { id, anterior } = ultimoSnapshotPrazo;
+    if (header) header.style.display = 'none';
+    if (nav) nav.style.display = 'none';
 
-      const ok = await atualizarLancamentoNuvem(id, {
-        status_prazo: anterior.statusPrazo || 'Pendente',
-        mes: anterior.mes,
-        dia: anterior.dia
-      });
-      if (!ok) return;
+    carregarAtalhosUsuarioAtual();
+    renderCalendar();
+    atualizarTelas();
+    renderizarAtalhosRapidos();
+    inicializarSessaoSupabase();
+  };
 
-      lancamentos = lancamentos.map(item => (String(item.id) === String(id) ? { ...anterior } : item));
-      ultimoSnapshotPrazo = null;
-      atualizarStatusPrazos();
-      salvarNoStorage();
-      renderCalendar();
-      atualizarTelas();
-      mostrarAvisoAzul('A última confirmação de vencimento foi desfeita com sucesso.', 'Ação Desfeita');
-    }
+  function mostrarAvisoAzul(mensagem, titulo = 'Atenção', explicacaoExtra = null, acaoOpcional = null) {
+    const modal = document.getElementById('modal-aviso-azul');
+    const elTitulo = document.getElementById('aviso-azul-titulo');
+    const elTexto = document.getElementById('aviso-azul-mensagem');
+    const extraBox = document.getElementById('aviso-azul-extra');
+    const extraTitulo = document.getElementById('aviso-azul-extra-titulo');
+    const extraTexto = document.getElementById('aviso-azul-extra-texto');
+    const btnAcao = document.getElementById('aviso-azul-btn-acao');
 
-    window.onload = function() {
-      const header = document.getElementById('app-header');
-      const nav = document.getElementById('bottom-nav');
-      const modalTermos = document.getElementById('modal-termos-lgpd');
-      if (modalTermos) modalTermos.style.display = 'none';
+    if (elTitulo) elTitulo.innerText = titulo;
+    if (elTexto) elTexto.innerText = mensagem;
 
-      const selFat = document.getElementById('filtro-mes-faturamento');
-      const selRegMes = document.getElementById('reg-mes');
-      const selRegDia = document.getElementById('reg-dia');
-      const selCalMes = document.getElementById('cal-seletor-mes');
-      const selFluxoMes = document.getElementById('fluxo-filtro-mes');
-      const selCompBase = document.getElementById('comp-mes-base');
-      const selCompAlvo = document.getElementById('comp-mes-alvo');
-
-      if (selFat) selFat.value = String(mesCalendarioAtual);
-      if (selRegMes) selRegMes.value = String(mesCalendarioAtual);
-      if (selRegDia) selRegDia.value = String(diaSelecionado);
-      if (selCalMes) selCalMes.value = String(mesCalendarioAtual);
-      if (selFluxoMes) selFluxoMes.value = String(mesCalendarioAtual);
-
-      if (selCompBase && selCompAlvo) {
-        const mesAnterior = mesCalendarioAtual === 1 ? 12 : mesCalendarioAtual - 1;
-        selCompBase.value = String(mesAnterior);
-        selCompAlvo.value = String(mesCalendarioAtual);
-      }
-
-      const inputVenc = document.getElementById('reg-data-vencimento');
-      if (inputVenc) {
-        inputVenc.value = dataHojeISO();
-        inputVenc.addEventListener('change', () => {
-          inputVenc.dataset.editadoManualmente = 'true';
-        });
-      }
-
-      if (header) header.style.display = 'none';
-      if (nav) nav.style.display = 'none';
-
-      carregarAtalhosUsuarioAtual();
-      renderCalendar();
-      atualizarTelas();
-      renderizarAtalhosRapidos();
-      inicializarSessaoSupabase();
-    };
-
-    function mostrarAvisoAzul(mensagem, titulo = 'Atenção', explicacaoExtra = null, acaoOpcional = null) {
-      const modal = document.getElementById('modal-aviso-azul');
-      const elTitulo = document.getElementById('aviso-azul-titulo');
-      const elTexto = document.getElementById('aviso-azul-mensagem');
-      const extraBox = document.getElementById('aviso-azul-extra');
-      const extraTitulo = document.getElementById('aviso-azul-extra-titulo');
-      const extraTexto = document.getElementById('aviso-azul-extra-texto');
-      const btnAcao = document.getElementById('aviso-azul-btn-acao');
-
-      if (elTitulo) elTitulo.innerText = titulo;
-      if (elTexto) elTexto.innerText = mensagem;
-
-      if (extraBox && extraTitulo && extraTexto) {
-        if (explicacaoExtra && explicacaoExtra.texto) {
-          extraTitulo.innerText = explicacaoExtra.titulo || 'Informação do Sistema';
-          extraTexto.innerText = explicacaoExtra.texto;
-          extraBox.style.display = 'block';
-        } else {
-          extraTitulo.innerText = '';
-          extraTexto.innerText = '';
-          extraBox.style.display = 'none';
-        }
-      }
-
-      if (btnAcao) {
-        if (acaoOpcional && typeof acaoOpcional.onClick === 'function') {
-          acaoExtraAvisoCallback = acaoOpcional.onClick;
-          btnAcao.innerText = acaoOpcional.label || 'Continuar';
-          btnAcao.style.display = 'inline-block';
-        } else {
-          acaoExtraAvisoCallback = null;
-          btnAcao.style.display = 'none';
-        }
-      }
-
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function executarAcaoExtraAvisoAzul() {
-      const cb = acaoExtraAvisoCallback;
-      fecharAvisoAzul();
-      if (typeof cb === 'function') cb();
-    }
-
-    function fecharAvisoAzul(event) {
-      if (event && event.target !== event.currentTarget) return;
-      const modal = document.getElementById('modal-aviso-azul');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function abrirModalTermos() {
-      const modal = document.getElementById('modal-termos-lgpd');
-      const check = document.getElementById('check-aceite-termos');
-      const caixa = document.getElementById('caixa-texto-legal');
-      if (check) check.checked = false;
-      if (caixa) caixa.scrollTop = 0;
-      atualizarBotaoTermos();
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function atualizarBotaoTermos() {
-      const check = document.getElementById('check-aceite-termos');
-      const btn = document.getElementById('btn-aceitar-termos');
-      if (btn && check) btn.disabled = !check.checked;
-    }
-
-    async function confirmarAceiteTermos() {
-      const check = document.getElementById('check-aceite-termos');
-      if (!check || !check.checked || !usuarioLogado) return;
-
-      usuarioLogado.aceitouTermos = true;
-      usuarioLogado.versaoTermos = VERSAO_TERMOS_FIA;
-
-      localStorage.setItem(
-        `financeia_termos_${usuarioLogado.id}`,
-        JSON.stringify({
-          aceito: true,
-          versao: VERSAO_TERMOS_FIA,
-          dataAceite: new Date().toISOString()
-        })
-      );
-
-      const modal = document.getElementById('modal-termos-lgpd');
-      if (modal) modal.style.display = 'none';
-
-      await carregarLancamentosNuvem();
-      entrarNoPainelAposTermos();
-    }
-
-    async function recusarTermosESair() {
-      const modal = document.getElementById('modal-termos-lgpd');
-      if (modal) modal.style.display = 'none';
-      await fazerLogout();
-    }
-
-    function alternarModoAuth(modo) {
-      modoAutenticacao = modo;
-      const tabEntrar = document.getElementById('tab-entrar');
-      const tabCadastrar = document.getElementById('tab-cadastrar');
-      const groupNome = document.getElementById('group-nome');
-      const btnSubmit = document.getElementById('btn-auth-submit');
-
-      if (modo === 'cadastrar') {
-        tabEntrar?.classList.remove('active');
-        tabCadastrar?.classList.add('active');
-        if (groupNome) groupNome.style.display = 'block';
-        if (btnSubmit) btnSubmit.innerText = 'Criar Conta e Entrar';
+    if (extraBox && extraTitulo && extraTexto) {
+      if (explicacaoExtra && explicacaoExtra.texto) {
+        extraTitulo.innerText = explicacaoExtra.titulo || 'Informação do Sistema';
+        extraTexto.innerText = explicacaoExtra.texto;
+        extraBox.style.display = 'block';
       } else {
-        tabCadastrar?.classList.remove('active');
-        tabEntrar?.classList.add('active');
-        if (groupNome) groupNome.style.display = 'none';
-        if (btnSubmit) btnSubmit.innerText = 'Entrar no Sistema';
+        extraTitulo.innerText = '';
+        extraTexto.innerText = '';
+        extraBox.style.display = 'none';
       }
     }
 
-    function entrarNoPainelAposTermos() {
-      if (!usuarioLogado) return;
-      const avatarDisplay = document.getElementById('avatar-display');
-      if (usuarioLogado.foto && avatarDisplay) {
-        avatarDisplay.style.backgroundImage = `url("${usuarioLogado.foto}")`;
-        avatarDisplay.innerText = '';
-      } else if (avatarDisplay) {
-        avatarDisplay.style.backgroundImage = '';
-        avatarDisplay.innerText = (usuarioLogado.nome || 'U').charAt(0).toUpperCase();
+    if (btnAcao) {
+      if (acaoOpcional && typeof acaoOpcional.onClick === 'function') {
+        acaoExtraAvisoCallback = acaoOpcional.onClick;
+        btnAcao.innerText = acaoOpcional.label || 'Continuar';
+        btnAcao.style.display = 'inline-block';
+      } else {
+        acaoExtraAvisoCallback = null;
+        btnAcao.style.display = 'none';
       }
-
-      const header = document.getElementById('app-header');
-      const nav = document.getElementById('bottom-nav');
-      if (header) header.style.display = 'flex';
-      if (nav) nav.style.display = 'flex';
-
-      carregarAtalhosUsuarioAtual();
-      atualizarStatusPrazos();
-      renderCalendar();
-      atualizarTelas();
-      renderizarAtalhosRapidos();
-      switchTab('inicio');
     }
 
-    function uploadFotoPerfil(event) {
-      const file = event.target.files?.[0];
-      if (!file || !usuarioLogado) return;
+    if (modal) modal.style.display = 'flex';
+  }
 
-      const tiposPermitidos = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
-      if (!tiposPermitidos.includes(file.type)) {
-        mostrarAvisoAzul('Envie apenas uma imagem PNG, JPEG, WEBP ou GIF.', 'Formato Inválido');
-        event.target.value = '';
-        return;
-      }
+  function executarAcaoExtraAvisoAzul() {
+    const cb = acaoExtraAvisoCallback;
+    fecharAvisoAzul();
+    if (typeof cb === 'function') cb();
+  }
 
-      if (file.size > MAX_TAMANHO_AVATAR_BYTES) {
-        mostrarAvisoAzul('A foto de perfil deve ter no máximo 2 MB.', 'Arquivo Muito Grande');
-        event.target.value = '';
-        return;
-      }
+  function fecharAvisoAzul(event) {
+    if (event && event.target !== event.currentTarget) return;
+    const modal = document.getElementById('modal-aviso-azul');
+    if (modal) modal.style.display = 'none';
+  }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const fotoUrl = String(e.target?.result || '');
-        if (!fotoUrl.startsWith('data:image/')) {
-          mostrarAvisoAzul('Não foi possível validar a imagem selecionada.', 'Erro na Foto');
+  function abrirModalTermos() {
+    const modal = document.getElementById('modal-termos-lgpd');
+    const check = document.getElementById('check-aceite-termos');
+    const caixa = document.getElementById('caixa-texto-legal');
+    if (check) check.checked = false;
+    if (caixa) caixa.scrollTop = 0;
+    atualizarBotaoTermos();
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function atualizarBotaoTermos() {
+    const check = document.getElementById('check-aceite-termos');
+    const btn = document.getElementById('btn-aceitar-termos');
+    if (btn && check) btn.disabled = !check.checked;
+  }
+
+  async function confirmarAceiteTermos() {
+    const check = document.getElementById('check-aceite-termos');
+    if (!check || !check.checked || !usuarioLogado) return;
+
+    usuarioLogado.aceitouTermos = true;
+    usuarioLogado.versaoTermos = VERSAO_TERMOS_FIA;
+
+    localStorage.setItem(
+      `financeia_termos_${usuarioLogado.id}`,
+      JSON.stringify({
+        aceito: true,
+        versao: VERSAO_TERMOS_FIA,
+        dataAceite: new Date().toISOString()
+      })
+    );
+
+    const modal = document.getElementById('modal-termos-lgpd');
+    if (modal) modal.style.display = 'none';
+
+    await carregarLancamentosNuvem();
+    entrarNoPainelAposTermos();
+  }
+
+  async function recusarTermosESair() {
+    const modal = document.getElementById('modal-termos-lgpd');
+    if (modal) modal.style.display = 'none';
+    await fazerLogout();
+  }
+
+  function alternarModoAuth(modo) {
+    modoAutenticacao = modo;
+    const tabEntrar = document.getElementById('tab-entrar');
+    const tabCadastrar = document.getElementById('tab-cadastrar');
+    const groupNome = document.getElementById('group-nome');
+    const btnSubmit = document.getElementById('btn-auth-submit');
+
+    if (modo === 'cadastrar') {
+      tabEntrar?.classList.remove('active');
+      tabCadastrar?.classList.add('active');
+      if (groupNome) groupNome.style.display = 'block';
+      if (btnSubmit) btnSubmit.innerText = 'Criar Conta e Entrar';
+    } else {
+      tabCadastrar?.classList.remove('active');
+      tabEntrar?.classList.add('active');
+      if (groupNome) groupNome.style.display = 'none';
+      if (btnSubmit) btnSubmit.innerText = 'Entrar no Sistema';
+    }
+  }
+
+  function entrarNoPainelAposTermos() {
+    if (!usuarioLogado) return;
+    const avatarDisplay = document.getElementById('avatar-display');
+    if (usuarioLogado.foto && avatarDisplay) {
+      avatarDisplay.style.backgroundImage = `url("${usuarioLogado.foto}")`;
+      avatarDisplay.innerText = '';
+    } else if (avatarDisplay) {
+      avatarDisplay.style.backgroundImage = '';
+      avatarDisplay.innerText = (usuarioLogado.nome || 'U').charAt(0).toUpperCase();
+    }
+
+    const header = document.getElementById('app-header');
+    const nav = document.getElementById('bottom-nav');
+    if (header) header.style.display = 'flex';
+    if (nav) nav.style.display = 'flex';
+
+    carregarAtalhosUsuarioAtual();
+    atualizarStatusPrazos();
+    renderCalendar();
+    atualizarTelas();
+    renderizarAtalhosRapidos();
+    switchTab('inicio');
+  }
+
+  function exportarBackupJSON() {
+    if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
+      mostrarAvisoAzul('Não há lançamentos para exportar nesta conta.', 'Backup JSON');
+      return;
+    }
+    const pacote = {
+      sistema: 'FinanceIA',
+      versao: 2,
+      exportadoEm: new Date().toISOString(),
+      lancamentos
+    };
+    const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pacote, null, 2));
+    const downloadAnchor = document.createElement('a');
+    downloadAnchor.setAttribute('href', dataStr);
+    const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
+    downloadAnchor.setAttribute('download', `Backup_FinanceIA_${nomeArquivo}.json`);
+    document.body.appendChild(downloadAnchor);
+    downloadAnchor.click();
+    downloadAnchor.remove();
+  }
+
+  function sanitizarItemImportado(raw, idx) {
+    if (!raw || typeof raw !== 'object') return null;
+    const valorNum = Number(raw.valor);
+    if (!Number.isFinite(valorNum) || valorNum <= 0 || valorNum > 999999999) return null;
+
+    const mesNum = Math.min(12, Math.max(1, parseInt(raw.mes, 10) || 1));
+    const diaNum = Math.min(diasNoMes(anoSistema, mesNum), Math.max(1, parseInt(raw.dia, 10) || 1));
+    const categoriasValidas = ['Operacional', 'Pessoal', 'Patrimonial'];
+    const categoriaLimpa = categoriasValidas.includes(raw.categoria) ? raw.categoria : 'Operacional';
+    const tipoLimpo = String(raw.tipo || 'Despesa').slice(0, 40);
+    const marcadorLimpo = String(raw.marcador || 'Lançamento importado').trim().slice(0, 100) || 'Lançamento importado';
+    const isPrazo = Boolean(raw.isPrazo || tipoLimpo.toLowerCase().includes('prazo'));
+    const isEntrada = typeof raw.isEntrada === 'boolean'
+      ? raw.isEntrada
+      : ['Receita', 'Receita à prazo', 'Investimentos'].includes(tipoLimpo);
+    const vencLimpo = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dataVencimento || ''))
+      ? String(raw.dataVencimento)
+      : formatarDataISO(anoSistema, mesNum, diaNum);
+
+    return {
+      id: `${Date.now()}_${idx}`,
+      tipo: tipoLimpo,
+      isEntrada,
+      isPrazo,
+      statusPrazo: isPrazo ? (raw.statusPrazo === 'Efetivado' ? 'Efetivado' : 'Pendente') : 'Efetivado',
+      dataVencimento: vencLimpo,
+      mes: mesNum,
+      categoria: categoriaLimpa,
+      dia: diaNum,
+      valor: Number(valorNum.toFixed(2)),
+      marcador: marcadorLimpo,
+      prazoTempo: String(raw.prazoTempo || (isPrazo ? `Venc. ${formatarDataBR(vencLimpo)}` : 'À vista')).slice(0, 80),
+      regimeTipo: raw.regimeTipo === 'Competencia' ? 'Competencia' : 'Caixa',
+      origem: 'importacao'
+    };
+  }
+
+  function importarBackupJSON(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > MAX_TAMANHO_JSON_BYTES) {
+      mostrarAvisoAzul('O arquivo JSON excede o limite de 5 MB.', 'Arquivo Muito Grande');
+      event.target.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function(e) {
+      try {
+        const parsed = JSON.parse(String(e.target?.result || ''));
+        const listaBruta = Array.isArray(parsed)
+          ? parsed
+          : (Array.isArray(parsed?.lancamentos) ? parsed.lancamentos : null);
+
+        if (!listaBruta) {
+          mostrarAvisoAzul('Arquivo JSON inválido ou fora do formato esperado do FinanceIA.', 'Erro de Importação');
           return;
         }
 
-        usuarioLogado.foto = fotoUrl;
-        localStorage.setItem(`financeia_foto_${usuarioLogado.id}`, fotoUrl);
+        const validos = listaBruta
+          .map((item, idx) => sanitizarItemImportado(item, idx))
+          .filter(Boolean);
 
-        const avatarDisplay = document.getElementById('avatar-display');
-        if (avatarDisplay) {
-          avatarDisplay.style.backgroundImage = `url("${fotoUrl}")`;
-          avatarDisplay.innerText = '';
+        if (listaBruta.length > 0 && validos.length === 0) {
+          mostrarAvisoAzul('Nenhum lançamento válido foi encontrado dentro do arquivo.', 'Dados Inválidos');
+          return;
         }
-      };
-      reader.readAsDataURL(file);
-    }
 
-    function exportarBackupJSON() {
-      if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
-        mostrarAvisoAzul('Não há lançamentos para exportar nesta conta.', 'Backup JSON');
-        return;
-      }
-      const pacote = {
-        sistema: 'FinanceIA',
-        versao: 2,
-        exportadoEm: new Date().toISOString(),
-        lancamentos
-      };
-      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(pacote, null, 2));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute('href', dataStr);
-      const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
-      downloadAnchor.setAttribute('download', `Backup_FinanceIA_${nomeArquivo}.json`);
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
-    }
+        if (supabaseApp && usuarioLogado?.id) {
+          for (const item of validos) {
+            await inserirLancamentoNuvem(item);
+          }
+          await carregarLancamentosNuvem();
+        } else {
+          lancamentos = validos;
+          atualizarStatusPrazos();
+          salvarNoStorage();
+          renderCalendar();
+          atualizarTelas();
+        }
 
-    function sanitizarItemImportado(raw, idx) {
-      if (!raw || typeof raw !== 'object') return null;
-      const valorNum = Number(raw.valor);
-      if (!Number.isFinite(valorNum) || valorNum <= 0 || valorNum > 999999999) return null;
-
-      const mesNum = Math.min(12, Math.max(1, parseInt(raw.mes, 10) || 1));
-      const diaNum = Math.min(diasNoMes(anoSistema, mesNum), Math.max(1, parseInt(raw.dia, 10) || 1));
-      const categoriasValidas = ['Operacional', 'Pessoal', 'Patrimonial'];
-      const categoriaLimpa = categoriasValidas.includes(raw.categoria) ? raw.categoria : 'Operacional';
-      const tipoLimpo = String(raw.tipo || 'Despesa').slice(0, 40);
-      const marcadorLimpo = String(raw.marcador || 'Lançamento importado').trim().slice(0, 100) || 'Lançamento importado';
-      const isPrazo = Boolean(raw.isPrazo || tipoLimpo.toLowerCase().includes('prazo'));
-      const isEntrada = typeof raw.isEntrada === 'boolean'
-        ? raw.isEntrada
-        : ['Receita', 'Receita à prazo', 'Investimentos'].includes(tipoLimpo);
-      const vencLimpo = /^\d{4}-\d{2}-\d{2}$/.test(String(raw.dataVencimento || ''))
-        ? String(raw.dataVencimento)
-        : formatarDataISO(anoSistema, mesNum, diaNum);
-
-      return {
-        id: `${Date.now()}_${idx}`,
-        tipo: tipoLimpo,
-        isEntrada,
-        isPrazo,
-        statusPrazo: isPrazo ? (raw.statusPrazo === 'Efetivado' ? 'Efetivado' : 'Pendente') : 'Efetivado',
-        dataVencimento: vencLimpo,
-        mes: mesNum,
-        categoria: categoriaLimpa,
-        dia: diaNum,
-        valor: Number(valorNum.toFixed(2)),
-        marcador: marcadorLimpo,
-        prazoTempo: String(raw.prazoTempo || (isPrazo ? `Venc. ${formatarDataBR(vencLimpo)}` : 'À vista')).slice(0, 80),
-        regimeTipo: raw.regimeTipo === 'Competencia' ? 'Competencia' : 'Caixa',
-        origem: 'importacao'
-      };
-    }
-
-    function importarBackupJSON(event) {
-      const file = event.target.files?.[0];
-      if (!file) return;
-
-      if (file.size > MAX_TAMANHO_JSON_BYTES) {
-        mostrarAvisoAzul('O arquivo JSON excede o limite de 5 MB.', 'Arquivo Muito Grande');
+        mostrarAvisoAzul(
+          `Backup importado com sucesso (${validos.length} lançamento(s) processado(s)).`,
+          'Backup Restaurado'
+        );
+      } catch (err) {
+        mostrarAvisoAzul('Não foi possível ler o arquivo JSON. Verifique se ele não está corrompido.', 'Erro de Importação');
+      } finally {
         event.target.value = '';
-        return;
       }
+    };
+    reader.readAsText(file);
+  }
 
-      const reader = new FileReader();
-      reader.onload = async function(e) {
-        try {
-          const parsed = JSON.parse(String(e.target?.result || ''));
-          const listaBruta = Array.isArray(parsed)
-            ? parsed
-            : (Array.isArray(parsed?.lancamentos) ? parsed.lancamentos : null);
-
-          if (!listaBruta) {
-            mostrarAvisoAzul('Arquivo JSON inválido ou fora do formato esperado do FinanceIA.', 'Erro de Importação');
-            return;
-          }
-
-          const validos = listaBruta
-            .map((item, idx) => sanitizarItemImportado(item, idx))
-            .filter(Boolean);
-
-          if (listaBruta.length > 0 && validos.length === 0) {
-            mostrarAvisoAzul('Nenhum lançamento válido foi encontrado dentro do arquivo.', 'Dados Inválidos');
-            return;
-          }
-
-          if (supabaseApp && usuarioLogado?.id) {
-            for (const item of validos) {
-              await inserirLancamentoNuvem(item);
-            }
-            await carregarLancamentosNuvem();
-          } else {
-            lancamentos = validos;
-            atualizarStatusPrazos();
-            salvarNoStorage();
-            renderCalendar();
-            atualizarTelas();
-          }
-
-          mostrarAvisoAzul(
-            `Backup importado com sucesso (${validos.length} lançamento(s) processado(s)).`,
-            'Backup Restaurado'
-          );
-        } catch (err) {
-          mostrarAvisoAzul('Não foi possível ler o arquivo JSON. Verifique se ele não está corrompido.', 'Erro de Importação');
-        } finally {
-          event.target.value = '';
-        }
-      };
-      reader.readAsText(file);
+  function exportarLancamentosCSV() {
+    if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
+      mostrarAvisoAzul('Não há lançamentos para exportar em CSV.', 'Exportação CSV');
+      return;
     }
 
-    function exportarLancamentosCSV() {
-      if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
-        mostrarAvisoAzul('Não há lançamentos para exportar em CSV.', 'Exportação CSV');
-        return;
+    const cabecalho = [
+      'ID', 'Mes', 'Dia', 'Tipo', 'Categoria', 'Marcador',
+      'Valor', 'Natureza', 'Prazo', 'Status', 'Vencimento', 'Regime'
+    ];
+
+    const linhas = lancamentos.map(item => [
+      sanitizarCelulaCSV(item.id),
+      sanitizarCelulaCSV(`M${item.mes}`),
+      sanitizarCelulaCSV(`D${item.dia}`),
+      sanitizarCelulaCSV(item.tipo),
+      sanitizarCelulaCSV(item.categoria),
+      sanitizarCelulaCSV(item.marcador),
+      sanitizarCelulaCSV(Number(item.valor || 0).toFixed(2).replace('.', ',')),
+      sanitizarCelulaCSV(item.isEntrada ? 'Entrada' : 'Saída'),
+      sanitizarCelulaCSV(item.prazoTempo || 'À vista'),
+      sanitizarCelulaCSV(item.statusPrazo || 'Efetivado'),
+      sanitizarCelulaCSV(item.dataVencimento ? formatarDataBR(item.dataVencimento) : ''),
+      sanitizarCelulaCSV(item.regimeTipo || 'Caixa')
+    ].join(';'));
+
+    const conteudoCSV = '\uFEFF' + [cabecalho.map(sanitizarCelulaCSV).join(';'), ...linhas].join('\n');
+    const blob = new Blob([conteudoCSV], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
+    link.href = url;
+    link.download = `FinanceIA_Lancamentos_${nomeArquivo}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function montarResumoMensalTexto() {
+    const mesSel = parseInt(document.getElementById('filtro-mes-faturamento')?.value || mesCalendarioAtual, 10);
+    const meta = obterMetaDoMes(mesSel);
+    let rec = 0, trib = 0, cust = 0, desp = 0;
+
+    lancamentos.forEach(item => {
+      if (Number(item.mes) !== mesSel) return;
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const contaDRE = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
+      if (!contaDRE) return;
+      if (item.isEntrada) rec += Number(item.valor || 0);
+      else if (item.tipo && String(item.tipo).includes('Custo')) cust += Number(item.valor || 0);
+      else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) trib += Number(item.valor || 0);
+      else if (item.tipo !== 'Investimentos') desp += Number(item.valor || 0);
+    });
+    const gastos = cust + trib + desp;
+    const resultado = rec - gastos;
+    const pctMeta = meta > 0 ? (rec / meta) * 100 : 0;
+
+    return [
+      `📊 Resumo FinanceIA — Mês ${mesSel}/${anoSistema}`,
+      `• Receitas no período: R$ ${rec.toFixed(2)}`,
+      `• Custos, tributos e despesas: R$ ${gastos.toFixed(2)}`,
+      `• Resultado líquido (DRE): R$ ${resultado.toFixed(2)}`,
+      `• Meta mensal: R$ ${meta.toFixed(2)} (${pctMeta.toFixed(1)}% atingido)`
+    ].join('\n');
+  }
+
+  function copiarResumoMensal() {
+    const resumo = montarResumoMensalTexto();
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      navigator.clipboard.writeText(resumo)
+        .then(() => mostrarAvisoAzul('Resumo mensal copiado para a área de transferência!', 'Resumo Copiado'))
+        .catch(() => mostrarAvisoAzul(resumo, 'Resumo Mensal'));
+    } else {
+      mostrarAvisoAzul(resumo, 'Resumo Mensal');
+    }
+  }
+
+  function consultarNanoContextual(contexto = 'resumo') {
+    const baseResumo = montarResumoMensalTexto();
+    const pendentes = lancamentos.filter(i => i.isPrazo && i.statusPrazo !== 'Efetivado');
+    const totalPend = pendentes.reduce((acc, i) => acc + Number(i.valor || 0), 0);
+
+    let instrucao = 'Pode me ajudar a interpretar estes números e dar próximos passos práticos?';
+    if (contexto === 'dre') {
+      instrucao = 'Analise minha DRE atual, margens e pontos de atenção nos custos/despesas.';
+    } else if (contexto === 'fluxo') {
+      instrucao = 'Analise meu fluxo de caixa, separação pessoal/negócio e previsibilidade.';
+    } else if (contexto === 'analise') {
+      instrucao = 'Com base no lucro/prejuízo do mês, o que devo priorizar agora?';
+    }
+
+    const mensagemCompleta = `${baseResumo}\n• Pendências a prazo: ${pendentes.length} (R$ ${totalPend.toFixed(2)})\n\n${instrucao}`;
+    const urlWhatsApp = `https://wa.me/5513991434219?text=${encodeURIComponent(mensagemCompleta)}`;
+
+    mostrarAvisoAzul(
+      `Contexto preparado com os dados atuais do FinanceIA:\n\n${mensagemCompleta}`,
+      'Assistente Nano (Contextual)',
+      {
+        titulo: 'Como funciona',
+        texto: 'Ao clicar em "Abrir no WhatsApp", a mensagem já vai preenchida com os números do seu recorte atual.'
+      },
+      {
+        label: 'Abrir no WhatsApp',
+        onClick: () => window.open(urlWhatsApp, '_blank', 'noopener,noreferrer')
       }
+    );
+  }
 
-      const cabecalho = [
-        'ID', 'Mes', 'Dia', 'Tipo', 'Categoria', 'Marcador',
-        'Valor', 'Natureza', 'Prazo', 'Status', 'Vencimento', 'Regime'
-      ];
+  function calcularDREPorMes(mesAlvo) {
+    const m = parseInt(mesAlvo, 10);
+    let rec = 0, trib = 0, cust = 0, desp = 0;
 
-      const linhas = lancamentos.map(item => [
-        sanitizarCelulaCSV(item.id),
-        sanitizarCelulaCSV(`M${item.mes}`),
-        sanitizarCelulaCSV(`D${item.dia}`),
-        sanitizarCelulaCSV(item.tipo),
-        sanitizarCelulaCSV(item.categoria),
-        sanitizarCelulaCSV(item.marcador),
-        sanitizarCelulaCSV(Number(item.valor || 0).toFixed(2).replace('.', ',')),
-        sanitizarCelulaCSV(item.isEntrada ? 'Entrada' : 'Saída'),
-        sanitizarCelulaCSV(item.prazoTempo || 'À vista'),
-        sanitizarCelulaCSV(item.statusPrazo || 'Efetivado'),
-        sanitizarCelulaCSV(item.dataVencimento ? formatarDataBR(item.dataVencimento) : ''),
-        sanitizarCelulaCSV(item.regimeTipo || 'Caixa')
-      ].join(';'));
+    lancamentos.forEach(item => {
+      if (Number(item.mes) !== m) return;
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const contaDRE = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
+      if (!contaDRE) return;
+      const val = Number(item.valor || 0);
+      if (item.isEntrada) rec += val;
+      else if (item.tipo && String(item.tipo).includes('Custo')) cust += val;
+      else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) trib += val;
+      else if (item.tipo !== 'Investimentos') desp += val;
+    });
 
-      const conteudoCSV = '\uFEFF' + [cabecalho.map(sanitizarCelulaCSV).join(';'), ...linhas].join('\n');
-      const blob = new Blob([conteudoCSV], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
-      link.href = url;
-      link.download = `FinanceIA_Lancamentos_${nomeArquivo}.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
+    const recLiq = rec - trib;
+    const lucBruto = recLiq - cust;
+    const lucLiq = lucBruto - desp;
+    return { rec, trib, recLiq, cust, lucBruto, desp, lucLiq };
+  }
 
-    function montarResumoMensalTexto() {
-      const mesSel = parseInt(document.getElementById('filtro-mes-faturamento')?.value || mesCalendarioAtual, 10);
-      const meta = obterMetaDoMes(mesSel);
-      let rec = 0, trib = 0, cust = 0, desp = 0;
+  function renderizarComparativoDRE() {
+    const container = document.getElementById('comparativo-dre-container');
+    if (!container) return;
 
-      lancamentos.forEach(item => {
-        if (Number(item.mes) !== mesSel) return;
-        const efetivado = contaEfetivadaNoCaixa(item);
-        const contaDRE = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
-        if (!contaDRE) return;
-        if (item.isEntrada) rec += Number(item.valor || 0);
-        else if (item.tipo && String(item.tipo).includes('Custo')) cust += Number(item.valor || 0);
-        else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) trib += Number(item.valor || 0);
-        else if (item.tipo !== 'Investimentos') desp += Number(item.valor || 0);
-      });
+    const mesBase = parseInt(document.getElementById('comp-mes-base')?.value || '11', 10);
+    const mesAlvo = parseInt(document.getElementById('comp-mes-alvo')?.value || '12', 10);
+    const nomesMeses = {
+      1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun',
+      7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'
+    };
 
-      const gastos = cust + trib + desp;
-      const resultado = rec - gastos;
-      const pctMeta = meta > 0 ? (rec / meta) * 100 : 0;
+    const dBase = calcularDREPorMes(mesBase);
+    const dAlvo = calcularDREPorMes(mesAlvo);
 
-      return [
-        `📊 Resumo FinanceIA — Mês ${mesSel}/${anoSistema}`,
-        `• Receitas no período: R$ ${rec.toFixed(2)}`,
-        `• Custos, tributos e despesas: R$ ${gastos.toFixed(2)}`,
-        `• Resultado líquido (DRE): R$ ${resultado.toFixed(2)}`,
-        `• Meta mensal: R$ ${meta.toFixed(2)} (${pctMeta.toFixed(1)}% atingido)`
-      ].join('\n');
-    }
+    const linhas = [
+      { label: 'Receita Bruta', vBase: dBase.rec, vAlvo: dAlvo.rec },
+      { label: 'Receita Líquida', vBase: dBase.recLiq, vAlvo: dAlvo.recLiq },
+      { label: 'Lucro Bruto', vBase: dBase.lucBruto, vAlvo: dAlvo.lucBruto },
+      { label: 'Lucro/Prejuízo Líquido', vBase: dBase.lucLiq, vAlvo: dAlvo.lucLiq }
+    ];
 
-    function copiarResumoMensal() {
-      const resumo = montarResumoMensalTexto();
-      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-        navigator.clipboard.writeText(resumo)
-          .then(() => mostrarAvisoAzul('Resumo mensal copiado para a área de transferência!', 'Resumo Copiado'))
-          .catch(() => mostrarAvisoAzul(resumo, 'Resumo Mensal'));
-      } else {
-        mostrarAvisoAzul(resumo, 'Resumo Mensal');
-      }
-    }
+    const linhasHTML = linhas.map(l => {
+      const diff = l.vAlvo - l.vBase;
+      const pct = l.vBase !== 0 ? ((diff / Math.abs(l.vBase)) * 100) : (l.vAlvo > 0 ? 100 : 0);
+      const sinal = diff > 0 ? '+' : '';
+      const cor = diff > 0 ? '#34d399' : (diff < 0 ? '#f87171' : '#94a3b8');
 
-    function consultarNanoContextual(contexto = 'resumo') {
-      const baseResumo = montarResumoMensalTexto();
-      const pendentes = lancamentos.filter(i => i.isPrazo && i.statusPrazo !== 'Efetivado');
-      const totalPend = pendentes.reduce((acc, i) => acc + Number(i.valor || 0), 0);
-
-      let instrucao = 'Pode me ajudar a interpretar estes números e dar próximos passos práticos?';
-      if (contexto === 'dre') {
-        instrucao = 'Analise minha DRE atual, margens e pontos de atenção nos custos/despesas.';
-      } else if (contexto === 'fluxo') {
-        instrucao = 'Analise meu fluxo de caixa, separação pessoal/negócio e previsibilidade.';
-      } else if (contexto === 'analise') {
-        instrucao = 'Com base no lucro/prejuízo do mês, o que devo priorizar agora?';
-      }
-
-      const mensagemCompleta = `${baseResumo}\n• Pendências a prazo: ${pendentes.length} (R$ ${totalPend.toFixed(2)})\n\n${instrucao}`;
-      const urlWhatsApp = `https://wa.me/5513991434219?text=${encodeURIComponent(mensagemCompleta)}`;
-
-      mostrarAvisoAzul(
-        `Contexto preparado com os dados atuais do FinanceIA:\n\n${mensagemCompleta}`,
-        'Assistente Nano (Contextual)',
-        {
-          titulo: 'Como funciona',
-          texto: 'Ao clicar em "Abrir no WhatsApp", a mensagem já vai preenchida com os números do seu recorte atual.'
-        },
-        {
-          label: 'Abrir no WhatsApp',
-          onClick: () => window.open(urlWhatsApp, '_blank', 'noopener,noreferrer')
-        }
-      );
-    }
-
-    function calcularDREPorMes(mesAlvo) {
-      const m = parseInt(mesAlvo, 10);
-      let rec = 0, trib = 0, cust = 0, desp = 0;
-
-      lancamentos.forEach(item => {
-        if (Number(item.mes) !== m) return;
-        const efetivado = contaEfetivadaNoCaixa(item);
-        const contaDRE = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
-        if (!contaDRE) return;
-        const val = Number(item.valor || 0);
-        if (item.isEntrada) rec += val;
-        else if (item.tipo && String(item.tipo).includes('Custo')) cust += val;
-        else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) trib += val;
-        else if (item.tipo !== 'Investimentos') desp += val;
-      });
-
-      const recLiq = rec - trib;
-      const lucBruto = recLiq - cust;
-      const lucLiq = lucBruto - desp;
-      return { rec, trib, recLiq, cust, lucBruto, desp, lucLiq };
-    }
-
-    function renderizarComparativoDRE() {
-      const container = document.getElementById('comparativo-dre-container');
-      if (!container) return;
-
-      const mesBase = parseInt(document.getElementById('comp-mes-base')?.value || '11', 10);
-      const mesAlvo = parseInt(document.getElementById('comp-mes-alvo')?.value || '12', 10);
-      const nomesMeses = {
-        1: 'Jan', 2: 'Fev', 3: 'Mar', 4: 'Abr', 5: 'Mai', 6: 'Jun',
-        7: 'Jul', 8: 'Ago', 9: 'Set', 10: 'Out', 11: 'Nov', 12: 'Dez'
-      };
-
-      const dBase = calcularDREPorMes(mesBase);
-      const dAlvo = calcularDREPorMes(mesAlvo);
-
-      const linhas = [
-        { label: 'Receita Bruta', vBase: dBase.rec, vAlvo: dAlvo.rec },
-        { label: 'Receita Líquida', vBase: dBase.recLiq, vAlvo: dAlvo.recLiq },
-        { label: 'Lucro Bruto', vBase: dBase.lucBruto, vAlvo: dAlvo.lucBruto },
-        { label: 'Lucro/Prejuízo Líquido', vBase: dBase.lucLiq, vAlvo: dAlvo.lucLiq }
-      ];
-
-      const linhasHTML = linhas.map(l => {
-        const diff = l.vAlvo - l.vBase;
-        const pct = l.vBase !== 0 ? ((diff / Math.abs(l.vBase)) * 100) : (l.vAlvo > 0 ? 100 : 0);
-        const sinal = diff > 0 ? '+' : '';
-        const cor = diff > 0 ? '#34d399' : (diff < 0 ? '#f87171' : '#94a3b8');
-
-        return `
-          <tr>
-            <td><strong>${escaparHTML(l.label)}</strong></td>
-            <td>R$ ${l.vBase.toFixed(2)}</td>
-            <td>R$ ${l.vAlvo.toFixed(2)}</td>
-            <td style="color: ${cor}; font-weight: 700;">${sinal}R$ ${diff.toFixed(2)} (${sinal}${pct.toFixed(1)}%)</td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <table class="fi-comp-table">
-          <thead>
-            <tr>
-              <th>Linha</th>
-              <th>${escaparHTML(nomesMeses[mesBase] || `M${mesBase}`)}</th>
-              <th>${escaparHTML(nomesMeses[mesAlvo] || `M${mesAlvo}`)}</th>
-              <th>Variação</th>
-            </tr>
-          </thead>
-          <tbody>${linhasHTML}</tbody>
-        </table>
+      return `
+        <tr>
+          <td><strong>${escaparHTML(l.label)}</strong></td>
+          <td>R$ ${l.vBase.toFixed(2)}</td>
+          <td>R$ ${l.vAlvo.toFixed(2)}</td>
+          <td style="color: ${cor}; font-weight: 700;">${sinal}R$ ${diff.toFixed(2)} (${sinal}${pct.toFixed(1)}%)</td>
+        </tr>
       `;
-    }
+    }).join('');
 
-    function abrirFAQ(tipo) {
-      const modal = document.getElementById('modal-faq');
-      const titulo = document.getElementById('modal-titulo');
-      const texto = document.getElementById('modal-texto');
-      const linkNano = document.getElementById('link-faq-nano');
+    container.innerHTML = `
+      <table class="fi-comp-table">
+        <thead>
+          <tr>
+            <th>Linha</th>
+            <th>${escaparHTML(nomesMeses[mesBase] || `M${mesBase}`)}</th>
+            <th>${escaparHTML(nomesMeses[mesAlvo] || `M${mesAlvo}`)}</th>
+            <th>Variação</th>
+          </tr>
+        </thead>
+        <tbody>${linhasHTML}</tbody>
+      </table>
+    `;
+  }
 
-      const conteudos = {
-        'receitas': { t: 'O que são Receitas?', b: 'Valores gerados por vendas de produtos ou prestação de serviços.' },
-        'tributos': { t: 'O que são Tributos?', b: 'Impostos e taxas obrigatórios ligados à atividade.' },
-        'dre': { t: 'O que é DRE e PL?', b: 'Demonstrativo de Resultado do Exercício e resultado líquido final do período.' }
-      };
+  function abrirFAQ(tipo) {
+    const modal = document.getElementById('modal-faq');
+    const titulo = document.getElementById('modal-titulo');
+    const texto = document.getElementById('modal-texto');
+    const linkNano = document.getElementById('link-faq-nano');
 
-      if (conteudos[tipo] && modal) {
-        titulo.innerText = conteudos[tipo].t;
-        texto.innerText = conteudos[tipo].b;
-        if (linkNano) {
-          const msg = `Olá Nano! Tenho uma dúvida sobre "${conteudos[tipo].t}" no FinanceIA.`;
-          linkNano.href = `https://wa.me/5513991434219?text=${encodeURIComponent(msg)}`;
-        }
-        modal.style.display = 'flex';
+    const conteudos = {
+      'receitas': { t: 'O que são Receitas?', b: 'Valores gerados por vendas de produtos ou prestação de serviços.' },
+      'tributos': { t: 'O que são Tributos?', b: 'Impostos e taxas obrigatórios ligados à atividade.' },
+      'dre': { t: 'O que é DRE e PL?', b: 'Demonstrativo de Resultado do Exercício e resultado líquido final do período.' }
+    };
+
+    if (conteudos[tipo] && modal) {
+      titulo.innerText = conteudos[tipo].t;
+      texto.innerText = conteudos[tipo].b;
+      if (linkNano) {
+        const msg = `Olá Nano! Tenho uma dúvida sobre "${conteudos[tipo].t}" no FinanceIA.`;
+        linkNano.href = `https://wa.me/5513991434219?text=${encodeURIComponent(msg)}`;
       }
+      modal.style.display = 'flex';
     }
+  }
 
-    function fecharFAQ() {
-      const modal = document.getElementById('modal-faq');
-      if (modal) modal.style.display = 'none';
-    }
+  function fecharFAQ() {
+    const modal = document.getElementById('modal-faq');
+    if (modal) modal.style.display = 'none';
+  }
 
-    function abrirExtratoCompleto() {
-      const modal = document.getElementById('modal-extrato');
-      const container = document.getElementById('extrato-conteudo');
-      if (!container) return;
+  function abrirExtratoCompleto() {
+    const modal = document.getElementById('modal-extrato');
+    const container = document.getElementById('extrato-conteudo');
+    if (!container) return;
 
-      if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
-        container.innerHTML = '<p class="empty-state">Nenhuma movimentação registrada.</p>';
-      } else {
-        let html = '<table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">';
-        html += '<tr style="border-bottom: 1px solid var(--card-border); color: var(--text-muted); text-align: left;"><th style="padding: 6px;">Data</th><th style="padding: 6px;">Descrição</th><th style="padding: 6px;">Tipo</th><th style="padding: 6px; text-align: right;">Valor</th></tr>';
-        let saldoEfetivo = 0;
-
-        lancamentos.forEach(item => {
-          const efetivado = contaEfetivadaNoCaixa(item);
-          const val = Number(item.valor || 0);
-          const valSigned = item.isEntrada ? val : -val;
-          if (efetivado) saldoEfetivo += valSigned;
-
-          const cor = !efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171');
-          const sufixoStatus = !efetivado ? ` (${escaparHTML(item.statusPrazo || 'Pendente')})` : '';
-          html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
-            <td style="padding: 6px;">M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)}</td>
-            <td style="padding: 6px;"><strong>${escaparHTML(item.marcador)}</strong>${sufixoStatus}</td>
-            <td style="padding: 6px;">${escaparHTML(item.tipo)}</td>
-            <td style="padding: 6px; text-align: right; color: ${cor};">R$ ${val.toFixed(2)}</td>
-          </tr>`;
-        });
-
-        html += `</table><div style="margin-top: 15px; font-weight: 700; text-align: right;">Saldo Efetivado no Caixa: R$ ${saldoEfetivo.toFixed(2)}</div>`;
-        container.innerHTML = html;
-      }
-
-      if (modal) modal.style.display = 'flex';
-    }
-
-    function fecharExtrato() {
-      const modal = document.getElementById('modal-extrato');
-      if (modal) modal.style.display = 'none';
-    }
-
-    function gerarPDF_Extrato() {
-      if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
-        mostrarAvisoAzul('Não há lançamentos para gerar o extrato em PDF.', 'Extrato em PDF');
-        return;
-      }
-
-      const nomeConta = usuarioLogado?.nome ? escaparHTML(usuarioLogado.nome) : 'Usuário';
+    if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
+      container.innerHTML = '<p class="empty-state">Nenhuma movimentação registrada.</p>';
+    } else {
+      let html = '<table style="width: 100%; font-size: 0.8rem; border-collapse: collapse;">';
+      html += '<tr style="border-bottom: 1px solid var(--card-border); color: var(--text-muted); text-align: left;"><th style="padding: 6px;">Data</th><th style="padding: 6px;">Descrição</th><th style="padding: 6px;">Tipo</th><th style="padding: 6px; text-align: right;">Valor</th></tr>';
       let saldoEfetivo = 0;
-      let linhasHTML = '';
 
       lancamentos.forEach(item => {
         const efetivado = contaEfetivadaNoCaixa(item);
@@ -3120,1168 +3181,1205 @@
         const valSigned = item.isEntrada ? val : -val;
         if (efetivado) saldoEfetivo += valSigned;
 
-        const classeCor = !efetivado
-          ? 'color: #b45309; font-weight: 700;'
-          : (item.isEntrada ? 'color: #047857; font-weight: 700;' : 'color: #b91c1c; font-weight: 700;');
+        const cor = !efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171');
+        const sufixoStatus = !efetivado ? ` (${escaparHTML(item.statusPrazo || 'Pendente')})` : '';
+        html += `<tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+          <td style="padding: 6px;">M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)}</td>
+          <td style="padding: 6px;"><strong>${escaparHTML(item.marcador)}</strong>${sufixoStatus}</td>
+          <td style="padding: 6px;">${escaparHTML(item.tipo)}</td>
+          <td style="padding: 6px; text-align: right; color: ${cor};">R$ ${val.toFixed(2)}</td>
+        </tr>`;
+      });
 
-        const vencInfo = item.dataVencimento ? ` • Venc: ${escaparHTML(formatarDataBR(item.dataVencimento))}` : '';
-        const statusTexto = item.isPrazo ? ` [${escaparHTML(item.statusPrazo || 'Pendente')}${vencInfo}]` : '';
+      html += `</table><div style="margin-top: 15px; font-weight: 700; text-align: right;">Saldo Efetivado no Caixa: R$ ${saldoEfetivo.toFixed(2)}</div>`;
+      container.innerHTML = html;
+    }
 
-        linhasHTML += `
-          <tr style="border-bottom: 1px solid #cbd5e1;">
-            <td style="padding: 8px; color: #111827;">M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)}</td>
-            <td style="padding: 8px; color: #111827;"><strong>${escaparHTML(item.marcador)}</strong>${statusTexto}</td>
-            <td style="padding: 8px; color: #111827;">${escaparHTML(item.tipo)} (${escaparHTML(item.categoria)})</td>
-            <td style="padding: 8px; text-align: right; ${classeCor}">${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}</td>
+    if (modal) modal.style.display = 'flex';
+  }
+
+  function fecharExtrato() {
+    const modal = document.getElementById('modal-extrato');
+    if (modal) modal.style.display = 'none';
+  }
+
+  function gerarPDF_Extrato() {
+    if (!Array.isArray(lancamentos) || lancamentos.length === 0) {
+      mostrarAvisoAzul('Não há lançamentos para gerar o extrato em PDF.', 'Extrato em PDF');
+      return;
+    }
+
+      const nomeConta = usuarioLogado?.nome ? escaparHTML(usuarioLogado.nome) : 'Usuário';
+    let saldoEfetivo = 0;
+    let linhasHTML = '';
+
+    lancamentos.forEach(item => {
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const val = Number(item.valor || 0);
+      const valSigned = item.isEntrada ? val : -val;
+      if (efetivado) saldoEfetivo += valSigned;
+
+      const classeCor = !efetivado
+        ? 'color: #b45309; font-weight: 700;'
+        : (item.isEntrada ? 'color: #047857; font-weight: 700;' : 'color: #b91c1c; font-weight: 700;');
+
+      const vencInfo = item.dataVencimento ? ` • Venc: ${escaparHTML(formatarDataBR(item.dataVencimento))}` : '';
+      const statusTexto = item.isPrazo ? ` [${escaparHTML(item.statusPrazo || 'Pendente')}${vencInfo}]` : '';
+
+      linhasHTML += `
+        <tr style="border-bottom: 1px solid #cbd5e1;">
+          <td style="padding: 8px; color: #111827;">M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)}</td>
+          <td style="padding: 8px; color: #111827;"><strong>${escaparHTML(item.marcador)}</strong>${statusTexto}</td>
+          <td style="padding: 8px; color: #111827;">${escaparHTML(item.tipo)} (${escaparHTML(item.categoria)})</td>
+          <td style="padding: 8px; text-align: right; ${classeCor}">${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}</td>
+        </tr>
+      `;
+    });
+
+    const element = document.createElement('div');
+    element.style.cssText = 'background-color: #ffffff; color: #111827; padding: 24px; font-family: Inter, Arial, sans-serif;';
+    element.innerHTML = `
+      <div style="border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px;">
+        <h2 style="margin: 0 0 4px 0; color: #111827; font-size: 18px;">Extrato FinanceIA — ${nomeConta}</h2>
+        <p style="margin: 0; color: #374151; font-size: 12px;">Emitido em: ${escaparHTML(formatarDataBR(dataHojeISO()))}</p>
+      </div>
+      <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #111827; background-color: #ffffff;">
+        <thead>
+          <tr style="border-bottom: 2px solid #334155; text-align: left;">
+            <th style="padding: 8px; color: #111827;">Data</th>
+            <th style="padding: 8px; color: #111827;">Descrição</th>
+            <th style="padding: 8px; color: #111827;">Tipo</th>
+            <th style="padding: 8px; text-align: right; color: #111827;">Valor</th>
+          </tr>
+        </thead>
+        <tbody>${linhasHTML}</tbody>
+      </table>
+      <div style="margin-top: 16px; text-align: right; font-size: 14px; font-weight: 700; color: #111827;">
+        Saldo Efetivado no Caixa: R$ ${saldoEfetivo.toFixed(2)}
+      </div>
+    `;
+
+    const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const opt = {
+      margin: 10,
+      filename: `Extrato_FinanceIA_${nomeArquivo}.pdf`,
+      image: { type: 'jpeg', quality: 0.98 },
+      html2canvas: { scale: 2, backgroundColor: '#ffffff' },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+
+    html2pdf().set(opt).from(element).save();
+  }
+
+  function mudarPeriodoDRE(periodo) {
+    periodoDREAtual = periodo;
+    ['tab-bim', 'tab-tri', 'tab-sem', 'tab-anu'].forEach(id => document.getElementById(id)?.classList.remove('active'));
+    document.getElementById(`tab-${periodo.toLowerCase()}`)?.classList.add('active');
+
+    const iniElem = document.getElementById('filtro-mes-inicio');
+    const fimElem = document.getElementById('filtro-mes-fim');
+    if (iniElem && fimElem) {
+      iniElem.value = '1';
+      if (periodo === 'BIM') fimElem.value = '2';
+      else if (periodo === 'TRI') fimElem.value = '3';
+      else if (periodo === 'SEM') fimElem.value = '6';
+      else fimElem.value = '12';
+    }
+    atualizarTelas();
+  }
+
+  function gerarPDF_DRE() {
+    const nomeContaBruto = usuarioLogado?.nome || 'FinanceIA';
+    const nomeConta = escaparHTML(nomeContaBruto);
+    const dataEmissao = escaparHTML(formatarDataBR(dataHojeISO()));
+
+    const receitasBrutas = escaparHTML(document.getElementById('dre-receitas')?.innerText || '0.00');
+    const tributos = escaparHTML(document.getElementById('dre-tributos')?.innerText || '0.00');
+    const receitaLiquida = escaparHTML(document.getElementById('dre-rec-liquida')?.innerText || '0.00');
+    const custos = escaparHTML(document.getElementById('dre-custos')?.innerText || '0.00');
+    const lucroBruto = escaparHTML(document.getElementById('dre-lucro-bruto')?.innerText || '0.00');
+    const despesas = escaparHTML(document.getElementById('dre-despesas')?.innerText || '0.00');
+    const lucroLiquido = escaparHTML(document.getElementById('dre-lucro-liquido')?.innerText || '0.00');
+
+    const iniElem = document.getElementById('filtro-mes-inicio');
+    const fimElem = document.getElementById('filtro-mes-fim');
+    const mInicio = Math.min(iniElem ? parseInt(iniElem.value, 10) : 1, fimElem ? parseInt(fimElem.value, 10) : 12);
+    const mFinal = Math.max(iniElem ? parseInt(iniElem.value, 10) : 1, fimElem ? parseInt(fimElem.value, 10) : 12);
+
+    const listaPeriodo = (Array.isArray(lancamentos) ? lancamentos : []).filter(item => {
+      const dentroPeriodo = Number(item.mes) >= mInicio && Number(item.mes) <= mFinal;
+      if (!dentroPeriodo) return false;
+      return !item.isPrazo || item.regimeTipo === 'Competencia' || contaEfetivadaNoCaixa(item);
+    });
+
+    const formatarMoeda = (val) => {
+      const num = Number(val);
+      if (Number.isNaN(num)) return 'R$ 0,00';
+      return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    };
+
+    const formatarOcorrencia = (item) => {
+      if (item.dia) return `M${escaparHTML(item.mes)}/Dia ${escaparHTML(item.dia)}`;
+      return '-';
+    };
+
+    const montarLinhasTabela = (itens, textoVazio) => {
+      if (!itens.length) {
+        return `
+          <tr>
+            <td colspan="3" style="padding: 10px 12px; color: #6b7280; font-size: 12px; text-align: center;">
+              ${escaparHTML(textoVazio)}
+            </td>
           </tr>
         `;
-      });
-
-      const element = document.createElement('div');
-      element.style.cssText = 'background-color: #ffffff; color: #111827; padding: 24px; font-family: Inter, Arial, sans-serif;';
-      element.innerHTML = `
-        <div style="border-bottom: 2px solid #111827; padding-bottom: 10px; margin-bottom: 14px;">
-          <h2 style="margin: 0 0 4px 0; color: #111827; font-size: 18px;">Extrato FinanceIA — ${nomeConta}</h2>
-          <p style="margin: 0; color: #374151; font-size: 12px;">Emitido em: ${escaparHTML(formatarDataBR(dataHojeISO()))}</p>
-        </div>
-        <table style="width: 100%; border-collapse: collapse; font-size: 12px; color: #111827; background-color: #ffffff;">
-          <thead>
-            <tr style="border-bottom: 2px solid #334155; text-align: left;">
-              <th style="padding: 8px; color: #111827;">Data</th>
-              <th style="padding: 8px; color: #111827;">Descrição</th>
-              <th style="padding: 8px; color: #111827;">Tipo</th>
-              <th style="padding: 8px; text-align: right; color: #111827;">Valor</th>
-            </tr>
-          </thead>
-          <tbody>${linhasHTML}</tbody>
-        </table>
-        <div style="margin-top: 16px; text-align: right; font-size: 14px; font-weight: 700; color: #111827;">
-          Saldo Efetivado no Caixa: R$ ${saldoEfetivo.toFixed(2)}
-        </div>
-      `;
-
-      const nomeArquivo = String(usuarioLogado?.nome || 'Conta').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const opt = {
-        margin: 10,
-        filename: `Extrato_FinanceIA_${nomeArquivo}.pdf`,
-        image: { type: 'jpeg', quality: 0.98 },
-        html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      };
-
-      html2pdf().set(opt).from(element).save();
-    }
-
-    function mudarPeriodoDRE(periodo) {
-      periodoDREAtual = periodo;
-      ['tab-bim', 'tab-tri', 'tab-sem', 'tab-anu'].forEach(id => document.getElementById(id)?.classList.remove('active'));
-      document.getElementById(`tab-${periodo.toLowerCase()}`)?.classList.add('active');
-
-      const iniElem = document.getElementById('filtro-mes-inicio');
-      const fimElem = document.getElementById('filtro-mes-fim');
-      if (iniElem && fimElem) {
-        iniElem.value = '1';
-        if (periodo === 'BIM') fimElem.value = '2';
-        else if (periodo === 'TRI') fimElem.value = '3';
-        else if (periodo === 'SEM') fimElem.value = '6';
-        else fimElem.value = '12';
       }
-      atualizarTelas();
-    }
+      return itens.map((item) => {
+        const titulo = escaparHTML(item.marcador || item.descricao || item.titulo || 'Lançamento');
+        const marcador = escaparHTML(item.categoria || item.tipo || '');
+        const ocorrencia = formatarOcorrencia(item);
+        const valor = escaparHTML(formatarMoeda(item.valor ?? 0));
 
-    function gerarPDF_DRE() {
-      const nomeContaBruto = usuarioLogado?.nome || 'FinanceIA';
-      const nomeConta = escaparHTML(nomeContaBruto);
-      const dataEmissao = escaparHTML(formatarDataBR(dataHojeISO()));
+        return `
+          <tr style="border-bottom: 1px solid #f1f5f9;">
+            <td style="padding: 9px 12px; font-size: 13px; color: #1e293b;">
+              <strong style="font-weight: 600;">${titulo}</strong>
+              ${marcador ? `<span style="color: #64748b; font-size: 12px;"> (${marcador})</span>` : ''}
+            </td>
+            <td style="padding: 9px 12px; font-size: 13px; color: #334155; text-align: center;">
+              ${ocorrencia}
+            </td>
+            <td style="padding: 9px 12px; font-size: 13px; font-weight: 700; color: #0f172a; text-align: right;">
+              ${valor}
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
 
-      const receitasBrutas = escaparHTML(document.getElementById('dre-receitas')?.innerText || '0.00');
-      const tributos = escaparHTML(document.getElementById('dre-tributos')?.innerText || '0.00');
-      const receitaLiquida = escaparHTML(document.getElementById('dre-rec-liquida')?.innerText || '0.00');
-      const custos = escaparHTML(document.getElementById('dre-custos')?.innerText || '0.00');
-      const lucroBruto = escaparHTML(document.getElementById('dre-lucro-bruto')?.innerText || '0.00');
-      const despesas = escaparHTML(document.getElementById('dre-despesas')?.innerText || '0.00');
-      const lucroLiquido = escaparHTML(document.getElementById('dre-lucro-liquido')?.innerText || '0.00');
+    const receitasLista = listaPeriodo.filter((i) =>
+      Boolean(i.isEntrada) || ['receita', 'receita_prazo', 'receita à prazo', 'venda'].includes(String(i.tipo || '').toLowerCase())
+    );
 
-      const iniElem = document.getElementById('filtro-mes-inicio');
-      const fimElem = document.getElementById('filtro-mes-fim');
-      const mInicio = Math.min(iniElem ? parseInt(iniElem.value, 10) : 1, fimElem ? parseInt(fimElem.value, 10) : 12);
-      const mFinal = Math.max(iniElem ? parseInt(iniElem.value, 10) : 1, fimElem ? parseInt(fimElem.value, 10) : 12);
+    const custosLista = listaPeriodo.filter((i) =>
+      !i.isEntrada && ['custo', 'custos'].includes(String(i.tipo || '').toLowerCase())
+    );
 
-      const listaPeriodo = (Array.isArray(lancamentos) ? lancamentos : []).filter(item => {
-        const dentroPeriodo = Number(item.mes) >= mInicio && Number(item.mes) <= mFinal;
-        if (!dentroPeriodo) return false;
-        return !item.isPrazo || item.regimeTipo === 'Competencia' || contaEfetivadaNoCaixa(item);
-      });
+    const despesasLista = listaPeriodo.filter((i) =>
+      !i.isEntrada && i.tipo !== 'Investimentos' && !['custo', 'custos'].includes(String(i.tipo || '').toLowerCase())
+    );
 
-      const formatarMoeda = (val) => {
-        const num = Number(val);
-        if (Number.isNaN(num)) return 'R$ 0,00';
-        return num.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-      };
+    const el = document.createElement('div');
+    el.style.cssText = `
+      background-color: #ffffff;
+      color: #0f172a;
+      padding: 28px 32px;
+      font-family: Inter, Arial, sans-serif;
+      max-width: 780px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    `;
 
-      const formatarOcorrencia = (item) => {
-        if (item.dia) return `M${escaparHTML(item.mes)}/Dia ${escaparHTML(item.dia)}`;
-        return '-';
-      };
+    el.innerHTML = `
+      <div style="text-align: center; margin-bottom: 20px;">
+        <h1 style="margin: 0 0 6px 0; font-size: 26px; font-weight: 800; color: #0f172a;">
+          Demonstrativo de Lucro / Prejuízo (DRE)
+        </h1>
+        <div style="font-size: 12px; color: #475569; padding-bottom: 10px; border-bottom: 2px solid #0284c7;">
+          ${nomeConta} - Relatório Contábil (M${mInicio} a M${mFinal}) <span style="margin-left: 8px; color: #94a3b8;">• Emitido em: ${dataEmissao}</span>
+        </div>
+      </div>
 
-      const montarLinhasTabela = (itens, textoVazio) => {
-        if (!itens.length) {
-          return `
-            <tr>
-              <td colspan="3" style="padding: 10px 12px; color: #6b7280; font-size: 12px; text-align: center;">
-                ${escaparHTML(textoVazio)}
-              </td>
-            </tr>
-          `;
-        }
-        return itens.map((item) => {
-          const titulo = escaparHTML(item.marcador || item.descricao || item.titulo || 'Lançamento');
-          const marcador = escaparHTML(item.categoria || item.tipo || '');
-          const ocorrencia = formatarOcorrencia(item);
-          const valor = escaparHTML(formatarMoeda(item.valor ?? 0));
+      <div style="border: 1px solid #cbd5e1; border-radius: 14px; padding: 18px 22px; margin-bottom: 24px; background: #ffffff;">
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
+          <strong style="color: #0f172a;">(+) Receitas Brutas:</strong>
+          <span style="font-weight: 700; color: #0f172a;">R$ ${receitasBrutas}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
+          <strong style="color: #dc2626;">(-) Tributos:</strong>
+          <span style="font-weight: 700; color: #dc2626;">R$ ${tributos}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #cbd5e1; font-size: 14px;">
+          <strong style="color: #0f172a;">= Receita Líquida:</strong>
+          <span style="font-weight: 700; color: #0f172a;">R$ ${receitaLiquida}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
+          <strong style="color: #dc2626;">(-) Custos:</strong>
+          <span style="font-weight: 700; color: #dc2626;">R$ ${custos}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
+          <strong style="color: #0f172a;">= Lucro/Prejuízo Bruto:</strong>
+          <span style="font-weight: 700; color: #0f172a;">R$ ${lucroBruto}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 2px solid #0284c7; font-size: 14px;">
+          <strong style="color: #dc2626;">(-) Despesas:</strong>
+          <span style="font-weight: 700; color: #dc2626;">R$ ${despesas}</span>
+        </div>
+        <div style="display: flex; justify-content: space-between; padding-top: 12px; font-size: 17px; font-weight: 800; color: #0284c7;">
+          <span>= Lucro/Prejuízo Líquido (PL):</span>
+          <span>R$ ${lucroLiquido}</span>
+        </div>
+      </div>
 
-          return `
-            <tr style="border-bottom: 1px solid #f1f5f9;">
-              <td style="padding: 9px 12px; font-size: 13px; color: #1e293b;">
-                <strong style="font-weight: 600;">${titulo}</strong>
-                ${marcador ? `<span style="color: #64748b; font-size: 12px;"> (${marcador})</span>` : ''}
-              </td>
-              <td style="padding: 9px 12px; font-size: 13px; color: #334155; text-align: center;">
-                ${ocorrencia}
-              </td>
-              <td style="padding: 9px 12px; font-size: 13px; font-weight: 700; color: #0f172a; text-align: right;">
-                ${valor}
-              </td>
-            </tr>
-          `;
-        }).join('');
-      };
+      <div>
+        <h2 style="margin: 0 0 14px 0; font-size: 17px; font-weight: 800; color: #0f172a; padding-bottom: 6px; border-bottom: 2px solid #1e293b;">
+          Discriminação dos Lançamentos (Notas Explicativas)
+        </h2>
 
-      const receitasLista = listaPeriodo.filter((i) =>
-        Boolean(i.isEntrada) || ['receita', 'receita_prazo', 'receita à prazo', 'venda'].includes(String(i.tipo || '').toLowerCase())
-      );
-
-      const custosLista = listaPeriodo.filter((i) =>
-        !i.isEntrada && ['custo', 'custos'].includes(String(i.tipo || '').toLowerCase())
-      );
-
-      const despesasLista = listaPeriodo.filter((i) =>
-        !i.isEntrada && i.tipo !== 'Investimentos' && !['custo', 'custos'].includes(String(i.tipo || '').toLowerCase())
-      );
-
-      const el = document.createElement('div');
-      el.style.cssText = `
-        background-color: #ffffff;
-        color: #0f172a;
-        padding: 28px 32px;
-        font-family: Inter, Arial, sans-serif;
-        max-width: 780px;
-        margin: 0 auto;
-        box-sizing: border-box;
-      `;
-
-      el.innerHTML = `
-        <div style="text-align: center; margin-bottom: 20px;">
-          <h1 style="margin: 0 0 6px 0; font-size: 26px; font-weight: 800; color: #0f172a;">
-            Demonstrativo de Lucro / Prejuízo (DRE)
-          </h1>
-          <div style="font-size: 12px; color: #475569; padding-bottom: 10px; border-bottom: 2px solid #0284c7;">
-            ${nomeConta} - Relatório Contábil (M${mInicio} a M${mFinal}) <span style="margin-left: 8px; color: #94a3b8;">• Emitido em: ${dataEmissao}</span>
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 13px; font-weight: 700; color: #15803d; padding-bottom: 4px; border-bottom: 2px solid #16a34a; margin-bottom: 6px;">
+            (+) Receitas e Entradas
           </div>
+          <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
+            <thead>
+              <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
+                <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
+                <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
+                <th style="text-align: right; padding: 7px 12px;">Valor</th>
+              </tr>
+            </thead>
+            <tbody>${montarLinhasTabela(receitasLista, 'Nenhuma receita ou entrada registrada no período.')}</tbody>
+          </table>
         </div>
 
-        <div style="border: 1px solid #cbd5e1; border-radius: 14px; padding: 18px 22px; margin-bottom: 24px; background: #ffffff;">
-          <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
-            <strong style="color: #0f172a;">(+) Receitas Brutas:</strong>
-            <span style="font-weight: 700; color: #0f172a;">R$ ${receitasBrutas}</span>
+        <div style="margin-bottom: 18px;">
+          <div style="font-size: 13px; font-weight: 700; color: #e11d48; padding-bottom: 4px; border-bottom: 2px solid #fb7185; margin-bottom: 6px;">
+            (-) Custos Operacionais
           </div>
-          <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
-            <strong style="color: #dc2626;">(-) Tributos:</strong>
-            <span style="font-weight: 700; color: #dc2626;">R$ ${tributos}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #cbd5e1; font-size: 14px;">
-            <strong style="color: #0f172a;">= Receita Líquida:</strong>
-            <span style="font-weight: 700; color: #0f172a;">R$ ${receitaLiquida}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
-            <strong style="color: #dc2626;">(-) Custos:</strong>
-            <span style="font-weight: 700; color: #dc2626;">R$ ${custos}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px dashed #e2e8f0; font-size: 14px;">
-            <strong style="color: #0f172a;">= Lucro/Prejuízo Bruto:</strong>
-            <span style="font-weight: 700; color: #0f172a;">R$ ${lucroBruto}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 2px solid #0284c7; font-size: 14px;">
-            <strong style="color: #dc2626;">(-) Despesas:</strong>
-            <span style="font-weight: 700; color: #dc2626;">R$ ${despesas}</span>
-          </div>
-          <div style="display: flex; justify-content: space-between; padding-top: 12px; font-size: 17px; font-weight: 800; color: #0284c7;">
-            <span>= Lucro/Prejuízo Líquido (PL):</span>
-            <span>R$ ${lucroLiquido}</span>
-          </div>
+          <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
+            <thead>
+              <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
+                <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
+                <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
+                <th style="text-align: right; padding: 7px 12px;">Valor</th>
+              </tr>
+            </thead>
+            <tbody>${montarLinhasTabela(custosLista, 'Nenhum custo operacional registrado no período.')}</tbody>
+          </table>
         </div>
 
         <div>
-          <h2 style="margin: 0 0 14px 0; font-size: 17px; font-weight: 800; color: #0f172a; padding-bottom: 6px; border-bottom: 2px solid #1e293b;">
-            Discriminação dos Lançamentos (Notas Explicativas)
-          </h2>
-
-          <div style="margin-bottom: 18px;">
-            <div style="font-size: 13px; font-weight: 700; color: #15803d; padding-bottom: 4px; border-bottom: 2px solid #16a34a; margin-bottom: 6px;">
-              (+) Receitas e Entradas
-            </div>
-            <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
-              <thead>
-                <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
-                  <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
-                  <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
-                  <th style="text-align: right; padding: 7px 12px;">Valor</th>
-                </tr>
-              </thead>
-              <tbody>${montarLinhasTabela(receitasLista, 'Nenhuma receita ou entrada registrada no período.')}</tbody>
-            </table>
+          <div style="font-size: 13px; font-weight: 700; color: #b45309; padding-bottom: 4px; border-bottom: 2px solid #f59e0b; margin-bottom: 6px;">
+            (-) Despesas e Tributos
           </div>
+          <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
+            <thead>
+              <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
+                <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
+                <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
+                <th style="text-align: right; padding: 7px 12px;">Valor</th>
+              </tr>
+            </thead>
+            <tbody>${montarLinhasTabela(despesasLista, 'Nenhuma despesa ou tributo registrado no período.')}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
 
-          <div style="margin-bottom: 18px;">
-            <div style="font-size: 13px; font-weight: 700; color: #e11d48; padding-bottom: 4px; border-bottom: 2px solid #fb7185; margin-bottom: 6px;">
-              (-) Custos Operacionais
+    const nomeArquivo = String(nomeContaBruto).replace(/[^a-zA-Z0-9_-]/g, '_');
+    html2pdf().set({
+      margin: 8,
+      filename: `DRE_FinanceIA_${nomeArquivo}.pdf`,
+      html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(el).save();
+  }
+
+  function mudarMesCalendario(delta) {
+    mesCalendarioAtual += delta;
+    if (mesCalendarioAtual < 1) mesCalendarioAtual = 12;
+    if (mesCalendarioAtual > 12) mesCalendarioAtual = 1;
+    const seletor = document.getElementById('cal-seletor-mes');
+    if (seletor) seletor.value = String(mesCalendarioAtual);
+    renderCalendar();
+    atualizarTelas();
+  }
+
+  function selecionarMesCalendarioDirecto(valor) {
+    mesCalendarioAtual = parseInt(valor, 10);
+    renderCalendar();
+    atualizarTelas();
+  }
+
+  function renderCalendar() {
+    const container = document.getElementById('calendar-days-container');
+    if (!container) return;
+    container.innerHTML = `<div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>`;
+    const label = document.getElementById('selected-day-label');
+    if (label) {
+      label.innerText = `${String(diaSelecionado).padStart(2, '0')}/${String(mesCalendarioAtual).padStart(2, '0')}/${anoSistema}`;
+    }
+
+    const totalDias = diasNoMes(anoSistema, mesCalendarioAtual);
+    const primeiroDiaSemana = new Date(anoSistema, mesCalendarioAtual - 1, 1).getDay();
+
+    for (let i = 0; i < primeiroDiaSemana; i++) {
+      const emptyDiv = document.createElement('div');
+      emptyDiv.style.opacity = '0';
+      container.appendChild(emptyDiv);
+    }
+
+    if (diaSelecionado > totalDias) {
+      diaSelecionado = totalDias;
+    }
+
+    for (let day = 1; day <= totalDias; day++) {
+      const dayDiv = document.createElement('div');
+      dayDiv.className = `cal-day ${day === diaSelecionado ? 'selected' : ''}`;
+      dayDiv.innerText = day;
+      dayDiv.onclick = () => selectCalendarDay(day);
+
+      const temContas = lancamentos.some(
+        item => Number(item.dia) === day && Number(item.mes) === Number(mesCalendarioAtual)
+      );
+      if (temContas) {
+        const dot = document.createElement('div');
+        dot.className = 'dot';
+        dayDiv.appendChild(dot);
+      }
+      container.appendChild(dayDiv);
+    }
+  }
+
+  function selectCalendarDay(day) {
+    diaSelecionado = day;
+    renderCalendar();
+    atualizarTelas();
+  }
+
+  function switchTab(screenName) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.getElementById(`screen-${screenName}`)?.classList.add('active');
+
+    const titles = {
+      'login': 'Acessar Conta',
+      'inicio': 'Início',
+      'registro': 'Registro',
+      'calendario': 'Calendário',
+      'fluxo': 'Fluxo de Caixa',
+      'lp': 'Minha LP (DRE)',
+      'precificacao': 'Precificação e Margem'
+    };
+
+    const headerTitle = document.getElementById('header-title');
+    if (headerTitle) headerTitle.innerText = titles[screenName] || 'FinanceIA';
+
+    const indexMap = { 'inicio': 0, 'calendario': 1, 'fluxo': 2, 'lp': 3, 'precificacao': 4 };
+    if (indexMap[screenName] !== undefined) {
+      document.querySelectorAll('.nav-item')[indexMap[screenName]]?.classList.add('active');
+    }
+  }
+
+  function openRegistro(tipo) {
+    contaTipoAtual = tipo;
+    const titulo = document.getElementById('registro-tipo-titulo');
+    if (titulo) titulo.innerText = `Registrar ${tipo}`;
+    const ehPrazo = tipo.toLowerCase().includes('prazo');
+    const bloco = document.getElementById('bloco-prazo');
+    if (bloco) bloco.style.display = ehPrazo ? 'block' : 'none';
+
+    const mesAtivo = parseInt(document.getElementById('filtro-mes-faturamento')?.value || mesCalendarioAtual, 10);
+    const selRegMes = document.getElementById('reg-mes');
+    if (selRegMes) selRegMes.value = String(mesAtivo);
+
+    const inputVenc = document.getElementById('reg-data-vencimento');
+    if (inputVenc) {
+      delete inputVenc.dataset.editadoManualmente;
+      sincronizarDataVencimentoPadrao();
+    }
+
+    switchTab('registro');
+  }
+
+  async function salvarRegistro(event) {
+    event.preventDefault();
+    if (!usuarioLogado?.id) {
+      mostrarAvisoAzul('Faça login para salvar lançamentos na nuvem.', 'Acesso Necessário');
+      return;
+    }
+     const mes = Math.min(12, Math.max(1, parseInt(document.getElementById('reg-mes').value, 10) || 1));
+    const categoria = document.getElementById('reg-categoria').value;
+    const diaBruto = parseInt(document.getElementById('reg-dia').value, 10) || 1;
+    const dia = Math.min(diasNoMes(anoSistema, mes), Math.max(1, diaBruto));
+    const valor = parseFloat(document.getElementById('reg-valor').value);
+    const marcador = (document.getElementById('reg-marcador').value || '').trim().slice(0, 100);
+    const prazoTempo = (document.getElementById('reg-prazo-tempo')?.value || '').trim().slice(0, 80);
+    const regimeTipo = document.getElementById('reg-regime-tipo')?.value || 'Caixa';
+    const dataVencInput = document.getElementById('reg-data-vencimento')?.value || '';
+
+    if (!marcador) {
+      mostrarAvisoAzul('Informe um marcador ou descrição para o lançamento.', 'Descrição Obrigatória');
+      return;
+    }
+
+    if (!Number.isFinite(valor) || valor <= 0 || valor > 999999999) {
+      mostrarAvisoAzul('Insira um valor válido maior que zero.', 'Valor Inválido');
+      return;
+    }
+
+    const tiposEntrada = ['Receita', 'Receita à prazo', 'Investimentos'];
+    const isEntrada = tiposEntrada.includes(contaTipoAtual);
+    const isPrazo = contaTipoAtual.toLowerCase().includes('prazo');
+
+    const vencimentoFinal = isPrazo && /^\d{4}-\d{2}-\d{2}$/.test(dataVencInput)
+      ? dataVencInput
+      : formatarDataISO(anoSistema, mes, dia);
+
+    const hojeStr = dataHojeISO();
+    const statusPrazo = isPrazo
+      ? calcularStatusPrazoItem({ isPrazo: true, dataVencimento: vencimentoFinal }, hojeStr)
+      : 'Efetivado';
+
+    const novoObjeto = {
+      tipo: contaTipoAtual,
+      isEntrada,
+      isPrazo,
+      statusPrazo,
+      dataVencimento: vencimentoFinal,
+      mes,
+      categoria,
+      dia,
+      valor: Number(valor.toFixed(2)),
+      marcador,
+      prazoTempo: isPrazo ? (prazoTempo || `Venc. ${formatarDataBR(vencimentoFinal)}`) : 'À vista',
+      regimeTipo,
+      origem: 'app'
+    };
+
+    const salvoBanco = await inserirLancamentoNuvem(novoObjeto);
+    if (!salvoBanco) return;
+
+    lancamentos.push({
+      ...novoObjeto,
+      id: salvoBanco.id
+    });
+
+    salvarNoStorage();
+    document.getElementById('form-registro').reset();
+    const bloco = document.getElementById('bloco-prazo');
+    if (bloco) bloco.style.display = 'none';
+    const campoVenc = document.getElementById('reg-data-vencimento');
+    if (campoVenc) {
+      delete campoVenc.dataset.editadoManualmente;
+      campoVenc.value = hojeStr;
+    }
+
+    mesCalendarioAtual = mes;
+    diaSelecionado = dia;
+    const selFat = document.getElementById('filtro-mes-faturamento');
+    const selCalMes = document.getElementById('cal-seletor-mes');
+    if (selFat) selFat.value = String(mes);
+    if (selCalMes) selCalMes.value = String(mes);
+
+    renderCalendar();
+    atualizarTelas();
+    switchTab('fluxo');
+  }
+
+  async function removerRegistro(id) {
+    const ok = await excluirLancamentoNuvem(id);
+    if (!ok) return;
+
+    lancamentos = lancamentos.filter(item => String(item.id) !== String(id));
+    if (ultimoSnapshotPrazo && String(ultimoSnapshotPrazo.id) === String(id)) {
+      ultimoSnapshotPrazo = null;
+    }
+    salvarNoStorage();
+    renderCalendar();
+    atualizarTelas();
+  }
+
+  function definirChipFluxo(chip) {
+    chipFluxoAtivo = chip;
+    document.querySelectorAll('.fi-chip-btn[data-fluxo-chip]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.fluxoChip === chip);
+    });
+    atualizarTelas();
+  }
+
+  function limparFiltrosFluxo() {
+    chipFluxoAtivo = 'todos';
+    document.querySelectorAll('.fi-chip-btn[data-fluxo-chip]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.fluxoChip === 'todos');
+    });
+    const busca = document.getElementById('fluxo-busca-texto');
+    const mes = document.getElementById('fluxo-filtro-mes');
+    const dia = document.getElementById('fluxo-filtro-dia');
+    const status = document.getElementById('fluxo-filtro-status');
+    const ord = document.getElementById('fluxo-ordenacao');
+    if (busca) busca.value = '';
+    if (mes) mes.value = 'todos';
+    if (dia) dia.value = 'todos';
+    if (status) status.value = 'todos';
+    if (ord) ord.value = 'recentes';
+    atualizarTelas();
+  }
+
+  function badgeStatusHTML(item, efetivado) {
+    if (!item.isPrazo) return '';
+    const st = item.statusPrazo || 'Pendente';
+    let classe = 'status-pendente';
+    if (efetivado) classe = 'status-efetivado';
+    else if (st === 'Atrasado') classe = 'status-atrasado';
+    else if (st === 'Vence hoje') classe = 'status-hoje';
+    return `<span class="status-badge ${classe}">${escaparHTML(st)}</span>`;
+  }
+
+  function atualizarTelas() {
+    atualizarStatusPrazos();
+
+    const hojeLabel = document.getElementById('data-hoje-label');
+    if (hojeLabel) hojeLabel.innerText = formatarDataBR(dataHojeISO());
+
+    const btnDesfazer = document.getElementById('btn-desfazer-prazo');
+    if (btnDesfazer) {
+      btnDesfazer.style.display = ultimoSnapshotPrazo ? 'inline-block' : 'none';
+    }
+
+    let oper = 0, patrim = 0, pess = 0, saldoDia = 0, temGastoPessoal = false;
+    let listaCalHTML = [], listaPendenciasHTML = [];
+
+    const iniElem = document.getElementById('filtro-mes-inicio');
+    const fimElem = document.getElementById('filtro-mes-fim');
+    const mesIni = iniElem ? parseInt(iniElem.value, 10) : 1;
+    const mesFim = fimElem ? parseInt(fimElem.value, 10) : 12;
+
+    const mesFaturamentoElem = document.getElementById('filtro-mes-faturamento');
+    const mesFaturamentoSel = mesFaturamentoElem
+      ? parseInt(mesFaturamentoElem.value, 10)
+      : mesCalendarioAtual;
+
+    const fluxoMesElem = document.getElementById('fluxo-filtro-mes');
+    const fluxoDiaElem = document.getElementById('fluxo-filtro-dia');
+    const fluxoStatusElem = document.getElementById('fluxo-filtro-status');
+    const fluxoOrdElem = document.getElementById('fluxo-ordenacao');
+    const fluxoBuscaElem = document.getElementById('fluxo-busca-texto');
+
+    const fluxoMesSel = fluxoMesElem ? fluxoMesElem.value : 'todos';
+    const fluxoDiaSel = fluxoDiaElem ? fluxoDiaElem.value : 'todos';
+    const fluxoStatusSel = fluxoStatusElem ? fluxoStatusElem.value : 'todos';
+    const fluxoOrdSel = fluxoOrdElem ? fluxoOrdElem.value : 'recentes';
+    const termoBusca = (fluxoBuscaElem?.value || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim();
+
+    let operacoesNoMesSel = 0;
+    let receitasMesSel = 0;
+    let custosMesSel = 0;
+    let tributosMesSel = 0;
+    let despesasMesSel = 0;
+
+    const ordemPorId = new Map();
+
+    lancamentos.forEach((item, idxOriginal) => {
+      ordemPorId.set(item, idxOriginal);
+      const mesItem = Number(item.mes);
+      const val = Number(item.valor || 0);
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const valSigned = item.isEntrada ? val : -val;
+
+      if (item.categoria === 'Pessoal') {
+        temGastoPessoal = true;
+      }
+
+      if (efetivado) {
+        if (item.categoria === 'Operacional') oper += valSigned;
+        else if (item.categoria === 'Patrimonial') patrim += valSigned;
+        else if (item.categoria === 'Pessoal') pess += valSigned;
+      }
+
+      if (mesItem === mesFaturamentoSel) {
+        operacoesNoMesSel++;
+        const contaNaDREdoMes = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
+        if (contaNaDREdoMes) {
+          if (item.isEntrada) receitasMesSel += val;
+          else if (item.tipo && String(item.tipo).includes('Custo')) custosMesSel += val;
+          else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) tributosMesSel += val;
+          else if (item.tipo !== 'Investimentos') despesasMesSel += val;
+        }
+      }
+
+      if (item.isPrazo && !efetivado) {
+        const st = item.statusPrazo || 'Pendente';
+        const vencBR = formatarDataBR(item.dataVencimento);
+        const corStatus = st === 'Atrasado' ? '#f87171' : (st === 'Vence hoje' ? '#38bdf8' : '#fbbf24');
+        listaPendenciasHTML.push(`
+          <div class="item-row" style="padding: 8px 0;">
+            <div>
+              <strong>${escaparHTML(item.marcador)}</strong>
+              ${badgeStatusHTML(item, false)}<br>
+              <small style="color: var(--text-muted);">${escaparHTML(item.tipo)} • Venc: <span style="color: ${corStatus};">${escaparHTML(vencBR)}</span> • Não descontado do caixa</small>
             </div>
-            <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
-              <thead>
-                <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
-                  <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
-                  <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
-                  <th style="text-align: right; padding: 7px 12px;">Valor</th>
-                </tr>
-              </thead>
-              <tbody>${montarLinhasTabela(custosLista, 'Nenhum custo operacional registrado no período.')}</tbody>
-            </table>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <strong style="color: ${item.isEntrada ? '#34d399' : '#f87171'};">${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}</strong>
+              <button type="button" class="btn-confirmar" onclick="confirmarLancamentoPrazo('${escaparHTML(item.id)}')">✓ Confirmar</button>
+              <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
+            </div>
           </div>
+        `);
+      }
 
+      if (Number(item.dia) === Number(diaSelecionado) && mesItem === Number(mesCalendarioAtual)) {
+        if (efetivado) saldoDia += valSigned;
+        listaCalHTML.push(`
+          <div class="item-row">
+            <span>
+              ${escaparHTML(item.marcador)} ${badgeStatusHTML(item, efetivado)}:
+              <strong style="color: ${!efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171')};">
+                ${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}
+              </strong>
+            </span>
+            <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
+          </div>
+        `);
+      }
+    });
+
+    let itensFluxoFiltrados = lancamentos.filter(item => {
+      const mesItem = Number(item.mes);
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const st = item.statusPrazo || 'Pendente';
+
+      if (fluxoMesSel !== 'todos' && mesItem !== parseInt(fluxoMesSel, 10)) return false;
+      if (fluxoDiaSel !== 'todos' && Number(item.dia) !== parseInt(fluxoDiaSel, 10)) return false;
+
+      if (fluxoStatusSel === 'efetivado' && !efetivado) return false;
+      if (fluxoStatusSel === 'pendente' && (efetivado || st === 'Atrasado')) return false;
+      if (fluxoStatusSel === 'atrasado' && (efetivado || st !== 'Atrasado')) return false;
+
+      if (chipFluxoAtivo === 'entradas' && !item.isEntrada) return false;
+      if (chipFluxoAtivo === 'saidas' && item.isEntrada) return false;
+      if (chipFluxoAtivo === 'prazo' && !item.isPrazo) return false;
+      if (chipFluxoAtivo === 'pessoal' && item.categoria !== 'Pessoal') return false;
+
+      if (termoBusca) {
+        const alvoTexto = `${item.marcador || ''} ${item.tipo || ''} ${item.categoria || ''} ${item.prazoTempo || ''} ${Number(item.valor || 0).toFixed(2)} m${item.mes} d${item.dia}`
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '');
+        if (!alvoTexto.includes(termoBusca)) return false;
+      }
+
+      return true;
+    });
+
+    itensFluxoFiltrados.sort((a, b) => {
+      if (fluxoOrdSel === 'maior-valor') return Number(b.valor || 0) - Number(a.valor || 0);
+      if (fluxoOrdSel === 'menor-valor') return Number(a.valor || 0) - Number(b.valor || 0);
+      if (fluxoOrdSel === 'antigos') return (ordemPorId.get(a) || 0) - (ordemPorId.get(b) || 0);
+      return (ordemPorId.get(b) || 0) - (ordemPorId.get(a) || 0);
+    });
+
+    let saldoFluxoFiltrado = 0;
+    let somaBrutaFiltrada = 0;
+
+    const listaFluxoHTML = itensFluxoFiltrados.map(item => {
+      const val = Number(item.valor || 0);
+      const efetivado = contaEfetivadaNoCaixa(item);
+      const valSigned = item.isEntrada ? val : -val;
+      if (efetivado) saldoFluxoFiltrado += valSigned;
+      somaBrutaFiltrada += valSigned;
+
+      const sinal = item.isEntrada ? '+' : '-';
+      const detalheVenc = item.isPrazo && item.dataVencimento
+        ? ` • Venc: ${escaparHTML(formatarDataBR(item.dataVencimento))}`
+        : '';
+
+      return `
+        <div class="item-row">
           <div>
-            <div style="font-size: 13px; font-weight: 700; color: #b45309; padding-bottom: 4px; border-bottom: 2px solid #f59e0b; margin-bottom: 6px;">
-              (-) Despesas e Tributos
-            </div>
-            <table style="width: 100%; border-collapse: collapse; background: #f8fafc;">
-              <thead>
-                <tr style="border-bottom: 1px solid #cbd5e1; font-size: 12px; color: #475569;">
-                  <th style="text-align: left; padding: 7px 12px;">Item / Marcador</th>
-                  <th style="text-align: center; padding: 7px 12px;">Ocorrência</th>
-                  <th style="text-align: right; padding: 7px 12px;">Valor</th>
-                </tr>
-              </thead>
-              <tbody>${montarLinhasTabela(despesasLista, 'Nenhuma despesa ou tributo registrado no período.')}</tbody>
-            </table>
+            <strong>${escaparHTML(item.marcador)}</strong> ${badgeStatusHTML(item, efetivado)}
+            <small style="color: var(--text-muted);">(M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)} - ${escaparHTML(item.categoria)}${detalheVenc})</small><br>
+            <span style="color: ${!efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171')}; font-weight: 600;">
+              ${sinal}R$ ${val.toFixed(2)} (${escaparHTML(item.prazoTempo || 'À vista')})
+            </span>
+          </div>
+          <div style="display: flex; align-items: center;">
+            ${(item.isPrazo && !efetivado) ? `<button type="button" class="btn-confirmar" onclick="confirmarLancamentoPrazo('${escaparHTML(item.id)}')">Confirmar</button>` : ''}
+            <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
           </div>
         </div>
       `;
-
-      const nomeArquivo = String(nomeContaBruto).replace(/[^a-zA-Z0-9_-]/g, '_');
-      html2pdf().set({
-        margin: 8,
-        filename: `DRE_FinanceIA_${nomeArquivo}.pdf`,
-        html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-      }).from(el).save();
-    }
-
-    function mudarMesCalendario(delta) {
-      mesCalendarioAtual += delta;
-      if (mesCalendarioAtual < 1) mesCalendarioAtual = 12;
-      if (mesCalendarioAtual > 12) mesCalendarioAtual = 1;
-      const seletor = document.getElementById('cal-seletor-mes');
-      if (seletor) seletor.value = String(mesCalendarioAtual);
-      renderCalendar();
-      atualizarTelas();
-    }
-
-    function selecionarMesCalendarioDirecto(valor) {
-      mesCalendarioAtual = parseInt(valor, 10);
-      renderCalendar();
-      atualizarTelas();
-    }
-
-    function renderCalendar() {
-      const container = document.getElementById('calendar-days-container');
-      if (!container) return;
-      container.innerHTML = `<div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>`;
-      const label = document.getElementById('selected-day-label');
-      if (label) {
-        label.innerText = `${String(diaSelecionado).padStart(2, '0')}/${String(mesCalendarioAtual).padStart(2, '0')}/${anoSistema}`;
-      }
-
-      const totalDias = diasNoMes(anoSistema, mesCalendarioAtual);
-      const primeiroDiaSemana = new Date(anoSistema, mesCalendarioAtual - 1, 1).getDay();
-
-      for (let i = 0; i < primeiroDiaSemana; i++) {
-        const emptyDiv = document.createElement('div');
-        emptyDiv.style.opacity = '0';
-        container.appendChild(emptyDiv);
-      }
-
-      if (diaSelecionado > totalDias) {
-        diaSelecionado = totalDias;
-      }
-
-      for (let day = 1; day <= totalDias; day++) {
-        const dayDiv = document.createElement('div');
-        dayDiv.className = `cal-day ${day === diaSelecionado ? 'selected' : ''}`;
-        dayDiv.innerText = day;
-        dayDiv.onclick = () => selectCalendarDay(day);
-
-        const temContas = lancamentos.some(
-          item => Number(item.dia) === day && Number(item.mes) === Number(mesCalendarioAtual)
-        );
-        if (temContas) {
-          const dot = document.createElement('div');
-          dot.className = 'dot';
-          dayDiv.appendChild(dot);
-        }
-        container.appendChild(dayDiv);
-      }
-    }
-
-    function selectCalendarDay(day) {
-      diaSelecionado = day;
-      renderCalendar();
-      atualizarTelas();
-    }
-
-    function switchTab(screenName) {
-      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-      document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
-      document.getElementById(`screen-${screenName}`)?.classList.add('active');
-
-      const titles = {
-        'login': 'Acessar Conta',
-        'inicio': 'Início',
-        'registro': 'Registro',
-        'calendario': 'Calendário',
-        'fluxo': 'Fluxo de Caixa',
-        'lp': 'Minha LP (DRE)',
-        'precificacao': 'Precificação e Margem'
-      };
-
-      const headerTitle = document.getElementById('header-title');
-      if (headerTitle) headerTitle.innerText = titles[screenName] || 'FinanceIA';
-
-      const indexMap = { 'inicio': 0, 'calendario': 1, 'fluxo': 2, 'lp': 3, 'precificacao': 4 };
-      if (indexMap[screenName] !== undefined) {
-        document.querySelectorAll('.nav-item')[indexMap[screenName]]?.classList.add('active');
-      }
-    }
-
-    function openRegistro(tipo) {
-      contaTipoAtual = tipo;
-      const titulo = document.getElementById('registro-tipo-titulo');
-      if (titulo) titulo.innerText = `Registrar ${tipo}`;
-      const ehPrazo = tipo.toLowerCase().includes('prazo');
-      const bloco = document.getElementById('bloco-prazo');
-      if (bloco) bloco.style.display = ehPrazo ? 'block' : 'none';
-
-      const mesAtivo = parseInt(document.getElementById('filtro-mes-faturamento')?.value || mesCalendarioAtual, 10);
-      const selRegMes = document.getElementById('reg-mes');
-      if (selRegMes) selRegMes.value = String(mesAtivo);
-
-      const inputVenc = document.getElementById('reg-data-vencimento');
-      if (inputVenc) {
-        delete inputVenc.dataset.editadoManualmente;
-        sincronizarDataVencimentoPadrao();
-      }
-
-      switchTab('registro');
-    }
-
-    async function salvarRegistro(event) {
-      event.preventDefault();
-      if (!usuarioLogado?.id) {
-        mostrarAvisoAzul('Faça login para salvar lançamentos na nuvem.', 'Acesso Necessário');
-        return;
-      }
-
-      const mes = Math.min(12, Math.max(1, parseInt(document.getElementById('reg-mes').value, 10) || 1));
-      const categoria = document.getElementById('reg-categoria').value;
-      const diaBruto = parseInt(document.getElementById('reg-dia').value, 10) || 1;
-      const dia = Math.min(diasNoMes(anoSistema, mes), Math.max(1, diaBruto));
-      const valor = parseFloat(document.getElementById('reg-valor').value);
-      const marcador = (document.getElementById('reg-marcador').value || '').trim().slice(0, 100);
-      const prazoTempo = (document.getElementById('reg-prazo-tempo')?.value || '').trim().slice(0, 80);
-      const regimeTipo = document.getElementById('reg-regime-tipo')?.value || 'Caixa';
-      const dataVencInput = document.getElementById('reg-data-vencimento')?.value || '';
-
-      if (!marcador) {
-        mostrarAvisoAzul('Informe um marcador ou descrição para o lançamento.', 'Descrição Obrigatória');
-        return;
-      }
-
-      if (!Number.isFinite(valor) || valor <= 0 || valor > 999999999) {
-        mostrarAvisoAzul('Insira um valor válido maior que zero.', 'Valor Inválido');
-        return;
-      }
-
-      const tiposEntrada = ['Receita', 'Receita à prazo', 'Investimentos'];
-      const isEntrada = tiposEntrada.includes(contaTipoAtual);
-      const isPrazo = contaTipoAtual.toLowerCase().includes('prazo');
-
-      const vencimentoFinal = isPrazo && /^\d{4}-\d{2}-\d{2}$/.test(dataVencInput)
-        ? dataVencInput
-        : formatarDataISO(anoSistema, mes, dia);
-
-      const hojeStr = dataHojeISO();
-      const statusPrazo = isPrazo
-        ? calcularStatusPrazoItem({ isPrazo: true, dataVencimento: vencimentoFinal }, hojeStr)
-        : 'Efetivado';
-
-      const novoObjeto = {
-        tipo: contaTipoAtual,
-        isEntrada,
-        isPrazo,
-        statusPrazo,
-        dataVencimento: vencimentoFinal,
-        mes,
-        categoria,
-        dia,
-        valor: Number(valor.toFixed(2)),
-        marcador,
-        prazoTempo: isPrazo ? (prazoTempo || `Venc. ${formatarDataBR(vencimentoFinal)}`) : 'À vista',
-        regimeTipo,
-        origem: 'app'
-      };
-
-      const salvoBanco = await inserirLancamentoNuvem(novoObjeto);
-      if (!salvoBanco) return;
-
-      lancamentos.push({
-        ...novoObjeto,
-        id: salvoBanco.id
-      });
-
-      salvarNoStorage();
-      document.getElementById('form-registro').reset();
-      const bloco = document.getElementById('bloco-prazo');
-      if (bloco) bloco.style.display = 'none';
-      if (document.getElementById('reg-data-vencimento')) {
-        delete document.getElementById('reg-data-vencimento').dataset.editadoManualmente;
-        document.getElementById('reg-data-vencimento').value = hojeStr;
-      }
-
-      mesCalendarioAtual = mes;
-      diaSelecionado = dia;
-      const selFat = document.getElementById('filtro-mes-faturamento');
-      const selCalMes = document.getElementById('cal-seletor-mes');
-      if (selFat) selFat.value = String(mes);
-      if (selCalMes) selCalMes.value = String(mes);
-
-      renderCalendar();
-      atualizarTelas();
-      switchTab('fluxo');
-    }
-
-    async function removerRegistro(id) {
-      const ok = await excluirLancamentoNuvem(id);
-      if (!ok) return;
-
-      lancamentos = lancamentos.filter(item => String(item.id) !== String(id));
-      if (ultimoSnapshotPrazo && String(ultimoSnapshotPrazo.id) === String(id)) {
-        ultimoSnapshotPrazo = null;
-      }
-      salvarNoStorage();
-      renderCalendar();
-      atualizarTelas();
-    }
-
-    function definirChipFluxo(chip) {
-      chipFluxoAtivo = chip;
-      document.querySelectorAll('.fi-chip-btn[data-fluxo-chip]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.fluxoChip === chip);
-      });
-      atualizarTelas();
-    }
-
-    function limparFiltrosFluxo() {
-      chipFluxoAtivo = 'todos';
-      document.querySelectorAll('.fi-chip-btn[data-fluxo-chip]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.fluxoChip === 'todos');
-      });
-      const busca = document.getElementById('fluxo-busca-texto');
-      const mes = document.getElementById('fluxo-filtro-mes');
-      const dia = document.getElementById('fluxo-filtro-dia');
-      const status = document.getElementById('fluxo-filtro-status');
-      const ord = document.getElementById('fluxo-ordenacao');
-      if (busca) busca.value = '';
-      if (mes) mes.value = 'todos';
-      if (dia) dia.value = 'todos';
-      if (status) status.value = 'todos';
-      if (ord) ord.value = 'recentes';
-      atualizarTelas();
-    }
-
-    function badgeStatusHTML(item, efetivado) {
-      if (!item.isPrazo) return '';
-      const st = item.statusPrazo || 'Pendente';
-      let classe = 'status-pendente';
-      if (efetivado) classe = 'status-efetivado';
-      else if (st === 'Atrasado') classe = 'status-atrasado';
-      else if (st === 'Vence hoje') classe = 'status-hoje';
-      return `<span class="status-badge ${classe}">${escaparHTML(st)}</span>`;
-    }
-
-    function atualizarTelas() {
-      atualizarStatusPrazos();
-
-      const hojeLabel = document.getElementById('data-hoje-label');
-      if (hojeLabel) hojeLabel.innerText = formatarDataBR(dataHojeISO());
-
-      const btnDesfazer = document.getElementById('btn-desfazer-prazo');
-      if (btnDesfazer) {
-        btnDesfazer.style.display = ultimoSnapshotPrazo ? 'inline-block' : 'none';
-      }
-
-      let oper = 0, patrim = 0, pess = 0, saldoDia = 0, temGastoPessoal = false;
-      let listaCalHTML = [], listaPendenciasHTML = [];
-
-      const iniElem = document.getElementById('filtro-mes-inicio');
-      const fimElem = document.getElementById('filtro-mes-fim');
-      const mesIni = iniElem ? parseInt(iniElem.value, 10) : 1;
-      const mesFim = fimElem ? parseInt(fimElem.value, 10) : 12;
-
-      const mesFaturamentoElem = document.getElementById('filtro-mes-faturamento');
-      const mesFaturamentoSel = mesFaturamentoElem
-        ? parseInt(mesFaturamentoElem.value, 10)
-        : mesCalendarioAtual;
-
-      const fluxoMesElem = document.getElementById('fluxo-filtro-mes');
-      const fluxoDiaElem = document.getElementById('fluxo-filtro-dia');
-      const fluxoStatusElem = document.getElementById('fluxo-filtro-status');
-      const fluxoOrdElem = document.getElementById('fluxo-ordenacao');
-      const fluxoBuscaElem = document.getElementById('fluxo-busca-texto');
-
-      const fluxoMesSel = fluxoMesElem ? fluxoMesElem.value : 'todos';
-      const fluxoDiaSel = fluxoDiaElem ? fluxoDiaElem.value : 'todos';
-      const fluxoStatusSel = fluxoStatusElem ? fluxoStatusElem.value : 'todos';
-      const fluxoOrdSel = fluxoOrdElem ? fluxoOrdElem.value : 'recentes';
-      const termoBusca = (fluxoBuscaElem?.value || '')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .trim();
-
-      let operacoesNoMesSel = 0;
-      let receitasMesSel = 0;
-      let custosMesSel = 0;
-      let tributosMesSel = 0;
-      let despesasMesSel = 0;
-
-      const ordemPorId = new Map();
-
-      lancamentos.forEach((item, idxOriginal) => {
-        ordemPorId.set(item, idxOriginal);
-        const mesItem = Number(item.mes);
-        const val = Number(item.valor || 0);
-        const efetivado = contaEfetivadaNoCaixa(item);
-        const valSigned = item.isEntrada ? val : -val;
-
-        if (item.categoria === 'Pessoal') {
-          temGastoPessoal = true;
-        }
-
-        if (efetivado) {
-          if (item.categoria === 'Operacional') oper += valSigned;
-          else if (item.categoria === 'Patrimonial') patrim += valSigned;
-          else if (item.categoria === 'Pessoal') pess += valSigned;
-        }
-
-        if (mesItem === mesFaturamentoSel) {
-          operacoesNoMesSel++;
-          const contaNaDREdoMes = !item.isPrazo || item.regimeTipo === 'Competencia' || efetivado;
-          if (contaNaDREdoMes) {
-            if (item.isEntrada) receitasMesSel += val;
-            else if (item.tipo && String(item.tipo).includes('Custo')) custosMesSel += val;
-            else if (item.tipo && String(item.tipo).toLowerCase().includes('tributo')) tributosMesSel += val;
-            else if (item.tipo !== 'Investimentos') despesasMesSel += val;
-          }
-        }
-
-        if (item.isPrazo && !efetivado) {
-          const st = item.statusPrazo || 'Pendente';
-          const vencBR = formatarDataBR(item.dataVencimento);
-          const corStatus = st === 'Atrasado' ? '#f87171' : (st === 'Vence hoje' ? '#38bdf8' : '#fbbf24');
-          listaPendenciasHTML.push(`
-            <div class="item-row" style="padding: 8px 0;">
-              <div>
-                <strong>${escaparHTML(item.marcador)}</strong>
-                ${badgeStatusHTML(item, false)}<br>
-                <small style="color: var(--text-muted);">${escaparHTML(item.tipo)} • Venc: <span style="color: ${corStatus};">${escaparHTML(vencBR)}</span> • Não descontado do caixa</small>
-              </div>
-              <div style="display: flex; align-items: center; gap: 6px;">
-                <strong style="color: ${item.isEntrada ? '#34d399' : '#f87171'};">${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}</strong>
-                <button type="button" class="btn-confirmar" onclick="confirmarLancamentoPrazo('${escaparHTML(item.id)}')">✓ Confirmar</button>
-                <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
-              </div>
-            </div>
-          `);
-        }
-
-        if (Number(item.dia) === Number(diaSelecionado) && mesItem === Number(mesCalendarioAtual)) {
-          if (efetivado) saldoDia += valSigned;
-          listaCalHTML.push(`
-            <div class="item-row">
-              <span>
-                ${escaparHTML(item.marcador)} ${badgeStatusHTML(item, efetivado)}:
-                <strong style="color: ${!efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171')};">
-                  ${item.isEntrada ? '+' : '-'}R$ ${val.toFixed(2)}
-                </strong>
-              </span>
-              <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
-            </div>
-          `);
-        }
-      });
-
-      let itensFluxoFiltrados = lancamentos.filter(item => {
-        const mesItem = Number(item.mes);
-        const efetivado = contaEfetivadaNoCaixa(item);
-        const st = item.statusPrazo || 'Pendente';
-
-        if (fluxoMesSel !== 'todos' && mesItem !== parseInt(fluxoMesSel, 10)) return false;
-        if (fluxoDiaSel !== 'todos' && Number(item.dia) !== parseInt(fluxoDiaSel, 10)) return false;
-
-        if (fluxoStatusSel === 'efetivado' && !efetivado) return false;
-        if (fluxoStatusSel === 'pendente' && (efetivado || st === 'Atrasado')) return false;
-        if (fluxoStatusSel === 'atrasado' && (efetivado || st !== 'Atrasado')) return false;
-
-        if (chipFluxoAtivo === 'entradas' && !item.isEntrada) return false;
-        if (chipFluxoAtivo === 'saidas' && item.isEntrada) return false;
-        if (chipFluxoAtivo === 'prazo' && !item.isPrazo) return false;
-        if (chipFluxoAtivo === 'pessoal' && item.categoria !== 'Pessoal') return false;
-
-        if (termoBusca) {
-          const alvoTexto = `${item.marcador || ''} ${item.tipo || ''} ${item.categoria || ''} ${item.prazoTempo || ''} ${Number(item.valor || 0).toFixed(2)} m${item.mes} d${item.dia}`
-            .toLowerCase()
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '');
-          if (!alvoTexto.includes(termoBusca)) return false;
-        }
-
-        return true;
-      });
-
-      itensFluxoFiltrados.sort((a, b) => {
-        if (fluxoOrdSel === 'maior-valor') return Number(b.valor || 0) - Number(a.valor || 0);
-        if (fluxoOrdSel === 'menor-valor') return Number(a.valor || 0) - Number(b.valor || 0);
-        if (fluxoOrdSel === 'antigos') return (ordemPorId.get(a) || 0) - (ordemPorId.get(b) || 0);
-        return (ordemPorId.get(b) || 0) - (ordemPorId.get(a) || 0);
-      });
-
-      let saldoFluxoFiltrado = 0;
-      let somaBrutaFiltrada = 0;
-
-      const listaFluxoHTML = itensFluxoFiltrados.map(item => {
-        const val = Number(item.valor || 0);
-        const efetivado = contaEfetivadaNoCaixa(item);
-        const valSigned = item.isEntrada ? val : -val;
-        if (efetivado) saldoFluxoFiltrado += valSigned;
-        somaBrutaFiltrada += valSigned;
-
-        const sinal = item.isEntrada ? '+' : '-';
-        const detalheVenc = item.isPrazo && item.dataVencimento
-          ? ` • Venc: ${escaparHTML(formatarDataBR(item.dataVencimento))}`
-          : '';
-
-        return `
-          <div class="item-row">
-            <div>
-              <strong>${escaparHTML(item.marcador)}</strong> ${badgeStatusHTML(item, efetivado)}
-              <small style="color: var(--text-muted);">(M${escaparHTML(item.mes)}/D${escaparHTML(item.dia)} - ${escaparHTML(item.categoria)}${detalheVenc})</small><br>
-              <span style="color: ${!efetivado ? '#fbbf24' : (item.isEntrada ? '#10b981' : '#f87171')}; font-weight: 600;">
-                ${sinal}R$ ${val.toFixed(2)} (${escaparHTML(item.prazoTempo || 'À vista')})
-              </span>
-            </div>
-            <div style="display: flex; align-items: center;">
-              ${(item.isPrazo && !efetivado) ? `<button type="button" class="btn-confirmar" onclick="confirmarLancamentoPrazo('${escaparHTML(item.id)}')">Confirmar</button>` : ''}
-              <button type="button" class="btn-delete" onclick="removerRegistro('${escaparHTML(item.id)}')">❌</button>
-            </div>
-          </div>
-        `;
-      });
-
-      const contagemEl = document.getElementById('fluxo-contagem-itens');
-      const totalFiltradoEl = document.getElementById('fluxo-total-filtrado');
-      if (contagemEl) {
-        contagemEl.innerText = `${itensFluxoFiltrados.length} de ${lancamentos.length} lançamento(s) exibido(s)`;
-      }
-      if (totalFiltradoEl) {
-        const sin = somaBrutaFiltrada > 0 ? '+' : (somaBrutaFiltrada < 0 ? '-' : '');
-        totalFiltradoEl.innerText = `Total filtrado: ${sin}R$ ${Math.abs(somaBrutaFiltrada).toFixed(2)}`;
-      }
-
-      let dreRec = 0, dreCus = 0, dreTrib = 0, dreDesp = 0;
-      const mInicio = Math.min(mesIni, mesFim);
-      const mFinal = Math.max(mesIni, mesFim);
-
-      lancamentos.filter(i => Number(i.mes) >= mInicio && Number(i.mes) <= mFinal).forEach(i => {
-        const contaDRE = !i.isPrazo || i.regimeTipo === 'Competencia' || contaEfetivadaNoCaixa(i);
-        if (!contaDRE) return;
-        const val = Number(i.valor || 0);
-        if (i.isEntrada) dreRec += val;
-        else if (i.tipo && String(i.tipo).includes('Custo')) dreCus += val;
-        else if (i.tipo && String(i.tipo).toLowerCase().includes('tributo')) dreTrib += val;
-        else if (i.tipo !== 'Investimentos') dreDesp += val;
-      });
-
-      const recLiq = dreRec - dreTrib;
-      const lucroBruto = recLiq - dreCus;
-      const lucroLiq = lucroBruto - dreDesp;
-
-      if (document.getElementById('dre-receitas')) document.getElementById('dre-receitas').innerText = dreRec.toFixed(2);
-      if (document.getElementById('dre-tributos')) document.getElementById('dre-tributos').innerText = dreTrib.toFixed(2);
-      if (document.getElementById('dre-rec-liquida')) document.getElementById('dre-rec-liquida').innerText = recLiq.toFixed(2);
-      if (document.getElementById('dre-custos')) document.getElementById('dre-custos').innerText = dreCus.toFixed(2);
-      if (document.getElementById('dre-lucro-bruto')) document.getElementById('dre-lucro-bruto').innerText = lucroBruto.toFixed(2);
-      if (document.getElementById('dre-despesas')) document.getElementById('dre-despesas').innerText = dreDesp.toFixed(2);
-      if (document.getElementById('dre-lucro-liquido')) document.getElementById('dre-lucro-liquido').innerText = lucroLiq.toFixed(2);
-
-      const metaMensal = obterMetaDoMes(mesFaturamentoSel);
-      const gastosMesSel = custosMesSel + tributosMesSel + despesasMesSel;
-      const resultadoDREMes = (receitasMesSel - tributosMesSel - custosMesSel) - despesasMesSel;
-      const pctFaturamento = Math.min(100, (receitasMesSel / metaMensal) * 100);
-      const pctRealFaturamento = (receitasMesSel / metaMensal) * 100;
-
-      const progressBar = document.getElementById('progress-faturamento-bar');
-      const labelStatus = document.getElementById('label-faturamento-status');
-      const valFaturamento = document.getElementById('val-faturamento-atual');
-      const labelMetaRef = document.getElementById('label-meta-referencia');
-      const valGastosPct = document.getElementById('val-porcentagem-gastos');
-      const valResultadoDREMes = document.getElementById('val-resultado-dre-mes');
-      const valRitmoMeta = document.getElementById('val-ritmo-meta');
-
-      if (labelMetaRef) {
-        labelMetaRef.innerText = `Meta: R$ ${metaMensal.toFixed(2)}/mês`;
-      }
-
-      if (progressBar) {
-        progressBar.style.width = `${pctFaturamento}%`;
-        if (valFaturamento) valFaturamento.innerText = `R$ ${receitasMesSel.toFixed(2)}`;
-        if (labelStatus) labelStatus.innerText = `${pctRealFaturamento.toFixed(0)}% da meta`;
-
-        if (pctRealFaturamento > 100) {
-          progressBar.style.background = 'linear-gradient(90deg, #f59e0b, #ef4444)';
-          if (labelStatus) {
-            labelStatus.style.color = '#ef4444';
-            labelStatus.innerText = `Ultrapassou (${pctRealFaturamento.toFixed(0)}%)`;
-          }
-        } else {
-          progressBar.style.background = 'linear-gradient(90deg, #06b6d4, #3b82f6)';
-          if (labelStatus) {
-            labelStatus.style.color = '#06b6d4';
-          }
-        }
-
-        const pctComprometida = receitasMesSel > 0 ? (gastosMesSel / receitasMesSel) * 100 : 0;
-        if (valGastosPct) {
-          valGastosPct.innerText = `${pctComprometida.toFixed(1)}% (R$ ${gastosMesSel.toFixed(2)})`;
-        }
-      }
-
-      if (valResultadoDREMes) {
-        const sinalRes = resultadoDREMes > 0 ? '+' : (resultadoDREMes < 0 ? '-' : '');
-        valResultadoDREMes.innerText = `${sinalRes}R$ ${Math.abs(resultadoDREMes).toFixed(2)}`;
-        valResultadoDREMes.style.color = resultadoDREMes > 0 ? '#34d399' : (resultadoDREMes < 0 ? '#f87171' : 'var(--accent-cyan)');
-      }
-
-      if (valRitmoMeta) {
-        const diferencaMeta = metaMensal - receitasMesSel;
-        if (diferencaMeta <= 0) {
-          valRitmoMeta.innerText = `Meta batida (+R$ ${Math.abs(diferencaMeta).toFixed(2)})`;
-          valRitmoMeta.style.color = '#34d399';
-        } else {
-          valRitmoMeta.innerText = `Faltam R$ ${diferencaMeta.toFixed(2)}`;
-          valRitmoMeta.style.color = '#38bdf8';
-        }
-      }
-
-      const listaPendInicio = document.getElementById('lista-pendencias-inicio');
-      const contadorPend = document.getElementById('contador-pendencias-prazo');
-      if (contadorPend) {
-        contadorPend.innerText = `${listaPendenciasHTML.length} ${listaPendenciasHTML.length === 1 ? 'pendente' : 'pendentes'}`;
-      }
-      if (listaPendInicio) {
-        listaPendInicio.innerHTML = listaPendenciasHTML.length > 0
-          ? listaPendenciasHTML.join('')
-          : '<p class="empty-state" style="padding: 8px;">Nenhuma conta ou receita a prazo pendente.</p>';
-      }
-
-      const analiseBox = document.getElementById('analise-lucro-box');
-      if (analiseBox) {
-        if (operacoesNoMesSel === 0) {
-          analiseBox.innerHTML = `<span style="color: var(--text-muted);">Sem movimentações registradas neste mês (R$ 0,00).</span>`;
-        } else if (resultadoDREMes > 0) {
-          analiseBox.innerHTML = `<span style="color: #10b981; font-weight: 700;">🟢 Superávit Mensal: R$ ${resultadoDREMes.toFixed(2)}</span><br>Receitas acima dos custos, tributos e despesas deste mês.`;
-        } else if (resultadoDREMes === 0) {
-          analiseBox.innerHTML = `<span style="color: #f59e0b; font-weight: 700;">🟡 Ponto de Equilíbrio: R$ 0,00</span><br>Entradas e saídas deste mês ficaram empatadas.`;
-        } else {
-          analiseBox.innerHTML = `<span style="color: #ef4444; font-weight: 700;">🔴 Déficit Mensal: -R$ ${Math.abs(resultadoDREMes).toFixed(2)}</span><br>Os gastos superaram as receitas neste mês.`;
-        }
-      }
-
-      const alertBox = document.getElementById('alert-confusao');
-      if (alertBox) alertBox.style.display = temGastoPessoal ? 'block' : 'none';
-
-      const fluxoLista = document.getElementById('fluxo-lista');
-      if (fluxoLista) {
-        fluxoLista.innerHTML = listaFluxoHTML.length > 0
-          ? listaFluxoHTML.join('')
-          : '<p class="empty-state">Nenhum registro encontrado para este filtro.</p>';
-      }
-
-      const fluxoSaldo = document.getElementById('fluxo-saldo');
-      if (fluxoSaldo) fluxoSaldo.innerText = `R$ ${saldoFluxoFiltrado.toFixed(2)}`;
-
-      const calDaySaldo = document.getElementById('cal-day-saldo');
-      if (calDaySaldo) calDaySaldo.innerText = saldoDia.toFixed(2);
-
-      const calDayList = document.getElementById('cal-day-list');
-      if (calDayList) {
-        calDayList.innerHTML = listaCalHTML.length > 0
-          ? listaCalHTML.join('')
-          : '<p class="empty-state">Sem lançamentos para este dia.</p>';
-      }
-
-      const barOp = document.getElementById('bar-operacional');
-      const barPat = document.getElementById('bar-patrimonial');
-      const barPes = document.getElementById('bar-pessoal');
-
-      if (barOp) barOp.style.height = `${Math.min(100, Math.max(10, Math.abs(oper) / 10))}px`;
-      if (barPat) barPat.style.height = `${Math.min(100, Math.max(10, Math.abs(patrim) / 10))}px`;
-      if (barPes) barPes.style.height = `${Math.min(100, Math.max(10, Math.abs(pess) / 10))}px`;
-
-      renderizarComparativoDRE();
-    }
-
-    function chaveAtalhosUsuario() {
-      const uid = usuarioLogado?.id || 'convidado';
-      return `financeia_atalhos_rapidos_v1_${uid}`;
-    }
-
-    let atalhosRapidos = [];
-
-    function carregarAtalhosUsuarioAtual() {
-      const chave = chaveAtalhosUsuario();
-      const salvo = lerJSONSeguro(chave, null);
-      if (Array.isArray(salvo)) {
-        atalhosRapidos = salvo;
-        return;
-      }
-      if (!usuarioLogado?.id) {
-        const legado = lerJSONSeguro('financeia_atalhos_rapidos_v1', []);
-        atalhosRapidos = Array.isArray(legado) ? legado : [];
-      } else {
-        atalhosRapidos = [];
-      }
-    }
-
-    function salvarListaAtalhosRapidos() {
-      localStorage.setItem(chaveAtalhosUsuario(), JSON.stringify(atalhosRapidos));
-    }
-
-    function alternarExplicacaoVendaRapida() {
-      const box = document.getElementById('explicacao-venda-rapida');
-      if (!box) return;
-      box.style.display = box.style.display === 'none' ? 'block' : 'none';
-    }
-
-    function renderizarAtalhosRapidos() {
-      const container = document.getElementById('lista-atalhos-rapidos');
-      if (!container) return;
-
-      if (!Array.isArray(atalhosRapidos) || atalhosRapidos.length === 0) {
-        container.innerHTML = '<small style="color: var(--text-muted);">Nenhum atalho criado ainda. Clique em <strong>+ Novo Atalho</strong> ou em <strong>?</strong> para saber como funciona.</small>';
-        return;
-      }
-
-      container.innerHTML = atalhosRapidos.map(item => `
-        <div style="display: inline-flex; align-items: center; background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden;">
-          <button type="button" onclick="executarVendaRapida('${escaparHTML(item.id)}')" style="background: transparent; border: none; color: #f8fafc; padding: 8px 10px; font-size: 0.76rem; cursor: pointer; text-align: left;">
-            <strong style="color: #34d399;">+ R$ ${Number(item.valor || 0).toFixed(2).replace('.', ',')}</strong> • ${escaparHTML(item.nome)}
-          </button>
-          <button type="button" onclick="removerAtalhoRapido('${escaparHTML(item.id)}')" title="Remover atalho" style="background: rgba(239,68,68,0.15); border: none; color: #f87171; padding: 8px 7px; font-size: 0.7rem; cursor: pointer;">✕</button>
-        </div>
-      `).join('');
-    }
-
-    function criarAtalhoVendaRapida() {
-      const nomeRaw = prompt('Nome do atalho de venda (ex.: Café, Salgado, Serviço):');
-      if (!nomeRaw || !nomeRaw.trim()) return;
-      const nome = nomeRaw.trim().slice(0, 60);
-
-      const valorStr = prompt(`Qual o valor padrão de "${nome}"? (ex.: 25,00)`);
-      if (valorStr === null) return;
-      const valor = parseFloat(valorStr.replace(/\./g, '').replace(',', '.'));
-      if (!Number.isFinite(valor) || valor <= 0 || valor > 999999999) {
-        mostrarAvisoAzul('Valor inválido para o atalho.', 'Atalho Inválido');
-        return;
-      }
-
-      atalhosRapidos.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-        nome,
-        valor: Number(valor.toFixed(2))
-      });
-      salvarListaAtalhosRapidos();
-      renderizarAtalhosRapidos();
-    }
-
-    function removerAtalhoRapido(id) {
-      atalhosRapidos = atalhosRapidos.filter(a => String(a.id) !== String(id));
-      salvarListaAtalhosRapidos();
-      renderizarAtalhosRapidos();
-    }
-
-    async function executarVendaRapida(id) {
-      if (!usuarioLogado?.id) {
-        mostrarAvisoAzul('Faça login para registrar vendas na nuvem.', 'Acesso Necessário');
-        return;
-      }
-
-      const atalho = atalhosRapidos.find(a => String(a.id) === String(id));
-      if (!atalho) return;
-
-      const agora = new Date();
-      const mesAtual = agora.getMonth() + 1;
-      const diaAtual = agora.getDate();
-      const valorNum = Number(atalho.valor || 0);
-
-      const objetoVenda = {
-        tipo: 'Receita',
-        isEntrada: true,
-        isPrazo: false,
-        statusPrazo: 'Efetivado',
-        dataVencimento: dataHojeISO(),
-        mes: mesAtual,
-        categoria: 'Operacional',
-        dia: diaAtual,
-        valor: valorNum,
-        marcador: `Venda Rápida: ${atalho.nome}`,
-        prazoTempo: 'À vista',
-        regimeTipo: 'Caixa',
-        origem: 'venda_rapida'
-      };
-
-      const salvoBanco = await inserirLancamentoNuvem(objetoVenda);
-      if (!salvoBanco) return;
-
-      lancamentos.push({
-        ...objetoVenda,
-        id: salvoBanco.id
-      });
-
-      salvarNoStorage();
-      renderCalendar();
-      atualizarTelas();
-      mostrarAvisoAzul(
-        `Venda de "${atalho.nome}" (R$ ${valorNum.toFixed(2)}) registrada com 1 clique!`,
-        '⚡ Venda Rápida'
-      );
-    }
-
-    async function lerComprovanteOCR(event) {
-      const file = event.target.files?.[0];
-      const statusEl = document.getElementById('status-ocr');
-      if (!file) return;
-
-      const tiposImagem = ['image/png', 'image/jpeg', 'image/webp'];
-      if (!tiposImagem.includes(file.type)) {
-        if (statusEl) statusEl.innerText = '⚠️ Use uma imagem PNG, JPEG ou WEBP.';
-        event.target.value = '';
-        return;
-      }
-
-      if (file.size > MAX_TAMANHO_OCR_BYTES) {
-        if (statusEl) statusEl.innerText = '⚠️ A imagem deve ter no máximo 8 MB.';
-        event.target.value = '';
-        return;
-      }
-
-      if (typeof Tesseract === 'undefined' || !Tesseract.recognize) {
-        if (statusEl) statusEl.innerText = '⚠️ Leitor OCR indisponível no momento.';
-        return;
-      }
-
-      if (statusEl) statusEl.innerText = '⏳ Lendo imagem com OCR, aguarde alguns segundos...';
-
-      try {
-        const { data: { text } } = await Tesseract.recognize(file, 'por');
-
-        const regexValores = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/g;
-        const matches = [...String(text || '').matchAll(regexValores)]
-          .map(m => parseFloat(m[1].replace(/\./g, '').replace(',', '.')))
-          .filter(v => Number.isFinite(v) && v > 0);
-
-        const regexData = /(\d{2})\/(\d{2})(?:\/(\d{4}))?/;
-        const matchData = String(text || '').match(regexData);
-
-        if (matches.length > 0 && document.getElementById('reg-valor')) {
-          const valorDetectado = Math.max(...matches);
-          document.getElementById('reg-valor').value = valorDetectado.toFixed(2);
-        }
-
-        if (matchData) {
-          const diaDetectado = parseInt(matchData[1], 10);
-          const mesDetectado = parseInt(matchData[2], 10);
-          if (mesDetectado >= 1 && mesDetectado <= 12 && document.getElementById('reg-mes')) {
-            document.getElementById('reg-mes').value = String(mesDetectado);
-          }
-          if (diaDetectado >= 1 && diaDetectado <= 31 && document.getElementById('reg-dia')) {
-            document.getElementById('reg-dia').value = String(diaDetectado);
-          }
-        }
-
-        const marcadorInput = document.getElementById('reg-marcador');
-        if (marcadorInput && !marcadorInput.value.trim()) {
-          const ehPix = /pix|transfer[eê]ncia|comprovante/i.test(text);
-          marcadorInput.value = ehPix ? 'Comprovante Pix (OCR)' : 'Nota / Cupom Fiscal (OCR)';
-        }
-
-        if (statusEl) {
-          statusEl.innerText = matches.length > 0
-            ? `✅ Valor R$ ${Math.max(...matches).toFixed(2)} preenchido! Confira os campos e salve.`
-            : '⚠️ Não achei o valor exato na foto. Preencha o valor manualmente.';
-        }
-      } catch (err) {
-        if (statusEl) statusEl.innerText = '❌ Erro ao ler imagem. Tente uma foto mais nítida.';
-      } finally {
-        event.target.value = '';
-      }
-    }
-
-    setInterval(() => {
-      if (usuarioLogado?.id) {
-        carregarLancamentosNuvem();
-      }
-    }, 15000);
-
-    let modoRecuperacaoSenha = false;
-
-    function limparMarcadoresRecuperacaoUrl() {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.delete('recuperacao');
-        url.searchParams.delete('type');
-        url.searchParams.delete('code');
-        const novaUrl = url.pathname + (url.search ? url.search : '');
-        window.history.replaceState({}, document.title, novaUrl);
-      } catch (e) {
-        // Ignora caso o navegador bloqueie replaceState em algum contexto específico
-      }
-    }
-
-    function abrirModalNovaSenha() {
-      if (typeof modoRecuperacaoSenha !== 'undefined') {
-        modoRecuperacaoSenha = true;
-      }
-
-      const modal = document.getElementById('modal-nova-senha');
-      const inputSenha = document.getElementById('input-nova-senha');
-      const inputConfirmar = document.getElementById('input-confirmar-nova-senha');
-
-      if (inputSenha) {
-        inputSenha.value = '';
-        inputSenha.type = 'password';
-      }
-      if (inputConfirmar) {
-        inputConfirmar.value = '';
-        inputConfirmar.type = 'password';
-      }
-
-      document.querySelectorAll('[data-toggle-senha]').forEach((btn) => {
-        btn.textContent = '👁️';
-      });
-
-      if (modal) {
-        modal.style.display = 'flex';
-      }
-    }
-
-    function fecharModalNovaSenha() {
-      if (typeof modoRecuperacaoSenha !== 'undefined') {
-        modoRecuperacaoSenha = false;
-      }
-      const modal = document.getElementById('modal-nova-senha');
-      if (modal) {
-        modal.style.display = 'none';
-      }
-    }
-
-    async function salvarNovaSenhaSupabase() {
-      const btnSalvar = document.getElementById('btn-salvar-nova-senha');
-      const novaSenha = document.getElementById('input-nova-senha')?.value || '';
-      const confirmarSenha = document.getElementById('input-confirmar-nova-senha')?.value || '';
-
-      if (!supabaseApp) {
-        mostrarAvisoAzul('SDK do Supabase não carregou. Verifique sua conexão.', 'Erro de Conexão');
-        return;
-      }
-
-      if (novaSenha.length < 6) {
-        mostrarAvisoAzul('A nova senha deve ter pelo menos 6 caracteres.', 'Senha Curta');
-        return;
-      }
-
-      if (novaSenha !== confirmarSenha) {
-        mostrarAvisoAzul('As senhas digitadas não coincidem. Confira e tente novamente.', 'Senhas Diferentes');
-        return;
-      }
-
-      const textoOriginal = btnSalvar ? btnSalvar.textContent : 'Salvar nova senha';
-      if (btnSalvar) {
-        btnSalvar.disabled = true;
-        btnSalvar.textContent = 'Salvando...';
-      }
-
-      try {
-        const { data, error } = await supabaseApp.auth.updateUser({ password: novaSenha });
-
-        if (error) {
-          mostrarAvisoAzul(`Erro ao atualizar senha (${error.message}).`, 'Erro na Senha');
-          return;
-        }
-
-        fecharModalNovaSenha();
-        limparMarcadoresRecuperacaoUrl();
-        mostrarAvisoAzul('Senha atualizada com sucesso!', 'Senha Redefinida');
-
-        const usuarioAtual = data?.user || (await supabaseApp.auth.getUser())?.data?.user;
-        if (usuarioAtual && typeof aplicarUsuarioAutenticado === 'function') {
-          await aplicarUsuarioAutenticado(usuarioAtual);
-        }
-      } catch (err) {
-        mostrarAvisoAzul(`Falha inesperada ao salvar senha (${err?.message || err}).`, 'Erro na Senha');
-      } finally {
-        if (btnSalvar) {
-          btnSalvar.disabled = false;
-          btnSalvar.textContent = textoOriginal;
-        }
-      }
-    }
-
-    document.addEventListener('click', (event) => {
-      const toggleBtn = event.target.closest('[data-toggle-senha]');
-      if (toggleBtn) {
-        const targetId = toggleBtn.getAttribute('data-toggle-senha');
-        const inputEl = document.getElementById(targetId);
-        if (inputEl) {
-          const vaiMostrar = inputEl.type === 'password';
-          inputEl.type = vaiMostrar ? 'text' : 'password';
-          toggleBtn.textContent = vaiMostrar ? '🙈' : '👁️';
-        }
-        return;
-      }
-
-      const saveBtn = event.target.closest('#btn-salvar-nova-senha');
-      if (saveBtn) {
-        salvarNovaSenhaSupabase();
-      }
     });
+
+    const contagemEl = document.getElementById('fluxo-contagem-itens');
+    const totalFiltradoEl = document.getElementById('fluxo-total-filtrado');
+    if (contagemEl) {
+      contagemEl.innerText = `${itensFluxoFiltrados.length} de ${lancamentos.length} lançamento(s) exibido(s)`;
+    }
+    if (totalFiltradoEl) {
+      const sin = somaBrutaFiltrada > 0 ? '+' : (somaBrutaFiltrada < 0 ? '-' : '');
+      totalFiltradoEl.innerText = `Total filtrado: ${sin}R$ ${Math.abs(somaBrutaFiltrada).toFixed(2)}`;
+    }
+
+    let dreRec = 0, dreCus = 0, dreTrib = 0, dreDesp = 0;
+    const mInicio = Math.min(mesIni, mesFim);
+    const mFinal = Math.max(mesIni, mesFim);
+
+    lancamentos.filter(i => Number(i.mes) >= mInicio && Number(i.mes) <= mFinal).forEach(i => {
+      const contaDRE = !i.isPrazo || i.regimeTipo === 'Competencia' || contaEfetivadaNoCaixa(i);
+      if (!contaDRE) return;
+      const val = Number(i.valor || 0);
+      if (i.isEntrada) dreRec += val;
+      else if (i.tipo && String(i.tipo).includes('Custo')) dreCus += val;
+      else if (i.tipo && String(i.tipo).toLowerCase().includes('tributo')) dreTrib += val;
+      else if (i.tipo !== 'Investimentos') dreDesp += val;
+    });
+
+    const recLiq = dreRec - dreTrib;
+    const lucroBruto = recLiq - dreCus;
+    const lucroLiq = lucroBruto - dreDesp;
+
+    if (document.getElementById('dre-receitas')) document.getElementById('dre-receitas').innerText = dreRec.toFixed(2);
+    if (document.getElementById('dre-tributos')) document.getElementById('dre-tributos').innerText = dreTrib.toFixed(2);
+    if (document.getElementById('dre-rec-liquida')) document.getElementById('dre-rec-liquida').innerText = recLiq.toFixed(2);
+    if (document.getElementById('dre-custos')) document.getElementById('dre-custos').innerText = dreCus.toFixed(2);
+    if (document.getElementById('dre-lucro-bruto')) document.getElementById('dre-lucro-bruto').innerText = lucroBruto.toFixed(2);
+    if (document.getElementById('dre-despesas')) document.getElementById('dre-despesas').innerText = dreDesp.toFixed(2);
+    if (document.getElementById('dre-lucro-liquido')) document.getElementById('dre-lucro-liquido').innerText = lucroLiq.toFixed(2);
+
+    const metaMensal = obterMetaDoMes(mesFaturamentoSel);
+    const gastosMesSel = custosMesSel + tributosMesSel + despesasMesSel;
+    const resultadoDREMes = (receitasMesSel - tributosMesSel - custosMesSel) - despesasMesSel;
+    const pctFaturamento = Math.min(100, (receitasMesSel / metaMensal) * 100);
+    const pctRealFaturamento = (receitasMesSel / metaMensal) * 100;
+
+    const progressBar = document.getElementById('progress-faturamento-bar');
+    const labelStatus = document.getElementById('label-faturamento-status');
+    const valFaturamento = document.getElementById('val-faturamento-atual');
+    const labelMetaRef = document.getElementById('label-meta-referencia');
+    const valGastosPct = document.getElementById('val-porcentagem-gastos');
+    const valResultadoDREMes = document.getElementById('val-resultado-dre-mes');
+    const valRitmoMeta = document.getElementById('val-ritmo-meta');
+
+    if (labelMetaRef) {
+      labelMetaRef.innerText = `Meta: R$ ${metaMensal.toFixed(2)}/mês`;
+    }
+
+    if (progressBar) {
+      progressBar.style.width = `${pctFaturamento}%`;
+      if (valFaturamento) valFaturamento.innerText = `R$ ${receitasMesSel.toFixed(2)}`;
+      if (labelStatus) labelStatus.innerText = `${pctRealFaturamento.toFixed(0)}% da meta`;
+
+      if (pctRealFaturamento > 100) {
+        progressBar.style.background = 'linear-gradient(90deg, #f59e0b, #ef4444)';
+        if (labelStatus) {
+          labelStatus.style.color = '#ef4444';
+          labelStatus.innerText = `Ultrapassou (${pctRealFaturamento.toFixed(0)}%)`;
+        }
+      } else {
+        progressBar.style.background = 'linear-gradient(90deg, #06b6d4, #3b82f6)';
+        if (labelStatus) {
+          labelStatus.style.color = '#06b6d4';
+        }
+      }
+
+      const pctComprometida = receitasMesSel > 0 ? (gastosMesSel / receitasMesSel) * 100 : 0;
+      if (valGastosPct) {
+        valGastosPct.innerText = `${pctComprometida.toFixed(1)}% (R$ ${gastosMesSel.toFixed(2)})`;
+      }
+    }
+
+    if (valResultadoDREMes) {
+      const sinalRes = resultadoDREMes > 0 ? '+' : (resultadoDREMes < 0 ? '-' : '');
+      valResultadoDREMes.innerText = `${sinalRes}R$ ${Math.abs(resultadoDREMes).toFixed(2)}`;
+      valResultadoDREMes.style.color = resultadoDREMes > 0 ? '#34d399' : (resultadoDREMes < 0 ? '#f87171' : 'var(--accent-cyan)');
+    }
+
+    if (valRitmoMeta) {
+      const diferencaMeta = metaMensal - receitasMesSel;
+      if (diferencaMeta <= 0) {
+        valRitmoMeta.innerText = `Meta batida (+R$ ${Math.abs(diferencaMeta).toFixed(2)})`;
+        valRitmoMeta.style.color = '#34d399';
+      } else {
+        valRitmoMeta.innerText = `Faltam R$ ${diferencaMeta.toFixed(2)}`;
+        valRitmoMeta.style.color = '#38bdf8';
+      }
+    }
+
+    const listaPendInicio = document.getElementById('lista-pendencias-inicio');
+    const contadorPend = document.getElementById('contador-pendencias-prazo');
+    if (contadorPend) {
+      contadorPend.innerText = `${listaPendenciasHTML.length} ${listaPendenciasHTML.length === 1 ? 'pendente' : 'pendentes'}`;
+    }
+    if (listaPendInicio) {
+      listaPendInicio.innerHTML = listaPendenciasHTML.length > 0
+        ? listaPendenciasHTML.join('')
+        : '<p class="empty-state" style="padding: 8px;">Nenhuma conta ou receita a prazo pendente.</p>';
+    }
+
+    const analiseBox = document.getElementById('analise-lucro-box');
+    if (analiseBox) {
+      if (operacoesNoMesSel === 0) {
+        analiseBox.innerHTML = `<span style="color: var(--text-muted);">Sem movimentações registradas neste mês (R$ 0,00).</span>`;
+      } else if (resultadoDREMes > 0) {
+        analiseBox.innerHTML = `<span style="color: #10b981; font-weight: 700;">🟢 Superávit Mensal: R$ ${resultadoDREMes.toFixed(2)}</span><br>Receitas acima dos custos, tributos e despesas deste mês.`;
+      } else if (resultadoDREMes === 0) {
+        analiseBox.innerHTML = `<span style="color: #f59e0b; font-weight: 700;">🟡 Ponto de Equilíbrio: R$ 0,00</span><br>Entradas e saídas deste mês ficaram empatadas.`;
+      } else {
+        analiseBox.innerHTML = `<span style="color: #ef4444; font-weight: 700;">🔴 Déficit Mensal: -R$ ${Math.abs(resultadoDREMes).toFixed(2)}</span><br>Os gastos superaram as receitas neste mês.`;
+      }
+    }
+
+    const alertBox = document.getElementById('alert-confusao');
+    if (alertBox) alertBox.style.display = temGastoPessoal ? 'block' : 'none';
+
+    const fluxoLista = document.getElementById('fluxo-lista');
+    if (fluxoLista) {
+      fluxoLista.innerHTML = listaFluxoHTML.length > 0
+        ? listaFluxoHTML.join('')
+        : '<p class="empty-state">Nenhum registro encontrado para este filtro.</p>';
+    }
+     const fluxoSaldo = document.getElementById('fluxo-saldo');
+    if (fluxoSaldo) fluxoSaldo.innerText = `R$ ${saldoFluxoFiltrado.toFixed(2)}`;
+
+    const calDaySaldo = document.getElementById('cal-day-saldo');
+    if (calDaySaldo) calDaySaldo.innerText = saldoDia.toFixed(2);
+
+    const calDayList = document.getElementById('cal-day-list');
+    if (calDayList) {
+      calDayList.innerHTML = listaCalHTML.length > 0
+        ? listaCalHTML.join('')
+        : '<p class="empty-state">Sem lançamentos para este dia.</p>';
+    }
+
+    const barOp = document.getElementById('bar-operacional');
+    const barPat = document.getElementById('bar-patrimonial');
+    const barPes = document.getElementById('bar-pessoal');
+
+    if (barOp) barOp.style.height = `${Math.min(100, Math.max(10, Math.abs(oper) / 10))}px`;
+    if (barPat) barPat.style.height = `${Math.min(100, Math.max(10, Math.abs(patrim) / 10))}px`;
+    if (barPes) barPes.style.height = `${Math.min(100, Math.max(10, Math.abs(pess) / 10))}px`;
+
+    renderizarComparativoDRE();
+  }
+
+  function chaveAtalhosUsuario() {
+    const uid = usuarioLogado?.id || 'convidado';
+    return `financeia_atalhos_rapidos_v1_${uid}`;
+  }
+
+  let atalhosRapidos = [];
+
+  function carregarAtalhosUsuarioAtual() {
+    const chave = chaveAtalhosUsuario();
+    const salvo = lerJSONSeguro(chave, null);
+    if (Array.isArray(salvo)) {
+      atalhosRapidos = salvo;
+      return;
+    }
+    if (!usuarioLogado?.id) {
+      const legado = lerJSONSeguro('financeia_atalhos_rapidos_v1', []);
+      atalhosRapidos = Array.isArray(legado) ? legado : [];
+    } else {
+      atalhosRapidos = [];
+    }
+  }
+
+  function salvarListaAtalhosRapidos() {
+    localStorage.setItem(chaveAtalhosUsuario(), JSON.stringify(atalhosRapidos));
+  }
+
+  function alternarExplicacaoVendaRapida() {
+    const box = document.getElementById('explicacao-venda-rapida');
+    if (!box) return;
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  }
+
+  function renderizarAtalhosRapidos() {
+    const container = document.getElementById('lista-atalhos-rapidos');
+    if (!container) return;
+
+    if (!Array.isArray(atalhosRapidos) || atalhosRapidos.length === 0) {
+      container.innerHTML = '<small style="color: var(--text-muted);">Nenhum atalho criado ainda. Clique em <strong>+ Novo Atalho</strong> ou em <strong>?</strong> para saber como funciona.</small>';
+      return;
+    }
+
+    container.innerHTML = atalhosRapidos.map(item => `
+      <div style="display: inline-flex; align-items: center; background: #0f172a; border: 1px solid var(--card-border); border-radius: 10px; overflow: hidden;">
+        <button type="button" onclick="executarVendaRapida('${escaparHTML(item.id)}')" style="background: transparent; border: none; color: #f8fafc; padding: 8px 10px; font-size: 0.76rem; cursor: pointer; text-align: left;">
+          <strong style="color: #34d399;">+ R$ ${Number(item.valor || 0).toFixed(2).replace('.', ',')}</strong> • ${escaparHTML(item.nome)}
+        </button>
+        <button type="button" onclick="removerAtalhoRapido('${escaparHTML(item.id)}')" title="Remover atalho" style="background: rgba(239,68,68,0.15); border: none; color: #f87171; padding: 8px 7px; font-size: 0.7rem; cursor: pointer;">✕</button>
+      </div>
+    `).join('');
+  }
+
+  function criarAtalhoVendaRapida() {
+    const nomeRaw = prompt('Nome do atalho de venda (ex.: Café, Salgado, Serviço):');
+    if (!nomeRaw || !nomeRaw.trim()) return;
+    const nome = nomeRaw.trim().slice(0, 60);
+
+    const valorStr = prompt(`Qual o valor padrão de "${nome}"? (ex.: 25,00)`);
+    if (valorStr === null) return;
+    const valor = parseFloat(valorStr.replace(/\./g, '').replace(',', '.'));
+    if (!Number.isFinite(valor) || valor <= 0 || valor > 999999999) {
+      mostrarAvisoAzul('Valor inválido para o atalho.', 'Atalho Inválido');
+      return;
+    }
+
+    atalhosRapidos.push({
+      id: `${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      nome,
+      valor: Number(valor.toFixed(2))
+    });
+    salvarListaAtalhosRapidos();
+    renderizarAtalhosRapidos();
+  }
+
+  function removerAtalhoRapido(id) {
+    atalhosRapidos = atalhosRapidos.filter(a => String(a.id) !== String(id));
+    salvarListaAtalhosRapidos();
+    renderizarAtalhosRapidos();
+  }
+
+  async function executarVendaRapida(id) {
+    if (!usuarioLogado?.id) {
+      mostrarAvisoAzul('Faça login para registrar vendas na nuvem.', 'Acesso Necessário');
+      return;
+    }
+
+    const atalho = atalhosRapidos.find(a => String(a.id) === String(id));
+    if (!atalho) return;
+
+    const agora = new Date();
+    const mesAtual = agora.getMonth() + 1;
+    const diaAtual = agora.getDate();
+    const valorNum = Number(atalho.valor || 0);
+
+    const objetoVenda = {
+      tipo: 'Receita',
+      isEntrada: true,
+      isPrazo: false,
+      statusPrazo: 'Efetivado',
+      dataVencimento: dataHojeISO(),
+      mes: mesAtual,
+      categoria: 'Operacional',
+      dia: diaAtual,
+      valor: valorNum,
+      marcador: `Venda Rápida: ${atalho.nome}`,
+      prazoTempo: 'À vista',
+      regimeTipo: 'Caixa',
+      origem: 'venda_rapida'
+    };
+
+    const salvoBanco = await inserirLancamentoNuvem(objetoVenda);
+    if (!salvoBanco) return;
+
+    lancamentos.push({
+      ...objetoVenda,
+      id: salvoBanco.id
+    });
+
+    salvarNoStorage();
+    renderCalendar();
+    atualizarTelas();
+    mostrarAvisoAzul(
+      `Venda de "${atalho.nome}" (R$ ${valorNum.toFixed(2)}) registrada com 1 clique!`,
+      '⚡ Venda Rápida'
+    );
+  }
+
+  async function lerComprovanteOCR(event) {
+    const file = event.target.files?.[0];
+    const statusEl = document.getElementById('status-ocr');
+    if (!file) return;
+
+    const tiposImagem = ['image/png', 'image/jpeg', 'image/webp'];
+    if (!tiposImagem.includes(file.type)) {
+      if (statusEl) statusEl.innerText = '⚠️ Use uma imagem PNG, JPEG ou WEBP.';
+      event.target.value = '';
+      return;
+    }
+
+    if (file.size > MAX_TAMANHO_OCR_BYTES) {
+      if (statusEl) statusEl.innerText = '⚠️ A imagem deve ter no máximo 8 MB.';
+      event.target.value = '';
+      return;
+    }
+
+    if (typeof Tesseract === 'undefined' || !Tesseract.recognize) {
+      if (statusEl) statusEl.innerText = '⚠️ Leitor OCR indisponível no momento.';
+      return;
+    }
+
+    if (statusEl) statusEl.innerText = '⏳ Lendo imagem com OCR, aguarde alguns segundos...';
+
+    try {
+      const { data: { text } } = await Tesseract.recognize(file, 'por');
+
+      const regexValores = /(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2})/g;
+      const matches = [...String(text || '').matchAll(regexValores)]
+        .map(m => parseFloat(m[1].replace(/\./g, '').replace(',', '.')))
+        .filter(v => Number.isFinite(v) && v > 0);
+
+      const regexData = /(\d{2})\/(\d{2})(?:\/(\d{4}))?/;
+      const matchData = String(text || '').match(regexData);
+
+      if (matches.length > 0 && document.getElementById('reg-valor')) {
+        const valorDetectado = Math.max(...matches);
+        document.getElementById('reg-valor').value = valorDetectado.toFixed(2);
+      }
+
+      if (matchData) {
+        const diaDetectado = parseInt(matchData[1], 10);
+        const mesDetectado = parseInt(matchData[2], 10);
+        if (mesDetectado >= 1 && mesDetectado <= 12 && document.getElementById('reg-mes')) {
+          document.getElementById('reg-mes').value = String(mesDetectado);
+        }
+        if (diaDetectado >= 1 && diaDetectado <= 31 && document.getElementById('reg-dia')) {
+          document.getElementById('reg-dia').value = String(diaDetectado);
+        }
+      }
+
+      const marcadorInput = document.getElementById('reg-marcador');
+      if (marcadorInput && !marcadorInput.value.trim()) {
+        const ehPix = /pix|transfer[eê]ncia|comprovante/i.test(text);
+        marcadorInput.value = ehPix ? 'Comprovante Pix (OCR)' : 'Nota / Cupom Fiscal (OCR)';
+      }
+
+      if (statusEl) {
+        statusEl.innerText = matches.length > 0
+          ? `✅ Valor R$ ${Math.max(...matches).toFixed(2)} preenchido! Confira os campos e salve.`
+          : '⚠️ Não achei o valor exato na foto. Preencha o valor manualmente.';
+      }
+    } catch (err) {
+      if (statusEl) statusEl.innerText = '❌ Erro ao ler imagem. Tente uma foto mais nítida.';
+    } finally {
+      event.target.value = '';
+    }
+  }
+
+  setInterval(() => {
+    if (usuarioLogado?.id) {
+      carregarLancamentosNuvem();
+    }
+  }, 15000);
+
+  let modoRecuperacaoSenha = false;
+
+  function limparMarcadoresRecuperacaoUrl() {
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete('recuperacao');
+      url.searchParams.delete('type');
+      url.searchParams.delete('code');
+      const novaUrl = url.pathname + (url.search ? url.search : '');
+      window.history.replaceState({}, document.title, novaUrl);
+    } catch (e) {
+      // Ignora caso o navegador bloqueie replaceState em algum contexto específico
+    }
+  }
+
+  function abrirModalNovaSenha() {
+    if (typeof modoRecuperacaoSenha !== 'undefined') {
+      modoRecuperacaoSenha = true;
+    }
+
+    const modal = document.getElementById('modal-nova-senha');
+    const inputSenha = document.getElementById('input-nova-senha');
+    const inputConfirmar = document.getElementById('input-confirmar-nova-senha');
+
+    if (inputSenha) {
+      inputSenha.value = '';
+      inputSenha.type = 'password';
+    }
+    if (inputConfirmar) {
+      inputConfirmar.value = '';
+      inputConfirmar.type = 'password';
+    }
+
+    document.querySelectorAll('[data-toggle-senha]').forEach((btn) => {
+      btn.textContent = '👁️';
+    });
+
+    if (modal) {
+      modal.style.display = 'flex';
+    }
+  }
+
+  function fecharModalNovaSenha() {
+    if (typeof modoRecuperacaoSenha !== 'undefined') {
+      modoRecuperacaoSenha = false;
+    }
+    const modal = document.getElementById('modal-nova-senha');
+    if (modal) {
+      modal.style.display = 'none';
+    }
+  }
+
+  async function salvarNovaSenhaSupabase() {
+    const btnSalvar = document.getElementById('btn-salvar-nova-senha');
+    const novaSenha = document.getElementById('input-nova-senha')?.value || '';
+    const confirmarSenha = document.getElementById('input-confirmar-nova-senha')?.value || '';
+
+    if (!supabaseApp) {
+      mostrarAvisoAzul('SDK do Supabase não carregou. Verifique sua conexão.', 'Erro de Conexão');
+      return;
+    }
+
+    if (novaSenha.length < 6) {
+      mostrarAvisoAzul('A nova senha deve ter pelo menos 6 caracteres.', 'Senha Curta');
+      return;
+    }
+
+    if (novaSenha !== confirmarSenha) {
+      mostrarAvisoAzul('As senhas digitadas não coincidem. Confira e tente novamente.', 'Senhas Diferentes');
+      return;
+    }
+
+    const textoOriginal = btnSalvar ? btnSalvar.textContent : 'Salvar nova senha';
+    if (btnSalvar) {
+      btnSalvar.disabled = true;
+      btnSalvar.textContent = 'Salvando...';
+    }
+
+    try {
+      const { data, error } = await supabaseApp.auth.updateUser({ password: novaSenha });
+
+      if (error) {
+        mostrarAvisoAzul(`Erro ao atualizar senha (${error.message}).`, 'Erro na Senha');
+        return;
+      }
+
+      fecharModalNovaSenha();
+      limparMarcadoresRecuperacaoUrl();
+      mostrarAvisoAzul('Senha atualizada com sucesso!', 'Senha Redefinida');
+
+      const usuarioAtual = data?.user || (await supabaseApp.auth.getUser())?.data?.user;
+      if (usuarioAtual && typeof aplicarUsuarioAutenticado === 'function') {
+        await aplicarUsuarioAutenticado(usuarioAtual);
+      }
+    } catch (err) {
+      mostrarAvisoAzul(`Falha inesperada ao salvar senha (${err?.message || err}).`, 'Erro na Senha');
+    } finally {
+      if (btnSalvar) {
+        btnSalvar.disabled = false;
+        btnSalvar.textContent = textoOriginal;
+      }
+    }
+  }
+
+  document.addEventListener('click', (event) => {
+    const toggleBtn = event.target.closest('[data-toggle-senha]');
+    if (toggleBtn) {
+      const targetId = toggleBtn.getAttribute('data-toggle-senha');
+      const inputEl = document.getElementById(targetId);
+      if (inputEl) {
+        const vaiMostrar = inputEl.type === 'password';
+        inputEl.type = vaiMostrar ? 'text' : 'password';
+        toggleBtn.textContent = vaiMostrar ? '🙈' : '👁️';
+      }
+      return;
+    }
+
+    const saveBtn = event.target.closest('#btn-salvar-nova-senha');
+    if (saveBtn) {
+      salvarNovaSenhaSupabase();
+    }
+  });
   </script>
 
   <div id="modal-nova-senha" style="display:none; position:fixed; inset:0; background:rgba(2,6,23,0.85); z-index:9999; align-items:center; justify-content:center; padding:16px;">
@@ -4469,7 +4567,7 @@
   })();
   </script>
 
-<script>
+  <script>
   let eventoInstalacao = null;
 
   window.addEventListener('beforeinstallprompt', (e) => {
@@ -4497,14 +4595,16 @@
     if (btnInstalar) btnInstalar.style.display = 'none';
     eventoInstalacao = null;
   });
+  </script>
 
+  <script>
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
+      navigator.serviceWorker.register('/sw.js').catch((err) => {
         console.error('Erro ao registrar Service Worker:', err);
       });
     });
   }
-</script>
+  </script>
 </body>
 </html>
